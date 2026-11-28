@@ -1121,3 +1121,43 @@ footer {
 }
 
 
+/* ==========================================
+   EVERHAVEN WORLD ENGINE V2
+   ========================================== */
+
+.eh-world-size-info {
+    margin: 6px 0 16px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #F5E4E7;
+    color: #824657;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+#menu #mapSize,
+#menu #landscape {
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #FFF7F0;
+    border: 1px solid #EBCDD4;
+    color: #824657;
+}
+
+#map {
+    touch-action: none;
+    overscroll-behavior: none;
+}
+
+.camera button {
+    transition:
+        background .15s ease,
+        transform .15s ease;
+}
+
+.camera button:active {
+    transform: scale(.94);
+}
+
