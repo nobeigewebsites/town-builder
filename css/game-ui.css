@@ -1,0 +1,550 @@
+/* BUTTERCUP VALLEY
+   Modern gameplay interface V2
+*/
+
+:root {
+    --bg: #edf2e6;
+    --panel: #fffdf7;
+    --border: #d9e2d0;
+    --text: #263d32;
+    --muted: #728174;
+    --accent: #65a64c;
+    --shadow: 0 5px 24px #263d3220;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, Arial, sans-serif;
+}
+
+button, input, select {
+    font: inherit;
+    color: var(--text);
+    background: #f0f4ea;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 42px;
+    transition: background .15s, transform .15s;
+}
+
+button:hover {
+    background: #e0edda;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.confirm {
+    background: #69a84e;
+    color: white;
+    border-color: #69a84e;
+}
+
+.confirm:hover {
+    background: #57943d;
+}
+
+.danger {
+    background: #fbe3df;
+    color: #a53b36;
+    border-color: #edc5bf;
+}
+
+.selected {
+    outline: 2px solid #65a64c;
+    background: #e1f0d5;
+}
+
+.good {
+    color: #387d35;
+}
+
+.bad {
+    color: #b73d36;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+h1, h2, h3 {
+    color: var(--text);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+/* MAIN MENU */
+
+#menu {
+    max-width: 960px;
+    margin: 25px auto;
+    padding: 24px;
+}
+
+.hero {
+    padding: 25px 10px;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 38px;
+    letter-spacing: -1.5px;
+}
+
+.panel, .town-card, .box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+}
+
+.panel {
+    box-shadow: var(--shadow);
+}
+
+.town-card, .box {
+    margin: 10px 0;
+}
+
+a {
+    color: #387d35;
+}
+
+/* FULL SCREEN GAME */
+
+#game {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #a5c786;
+}
+
+#gameLayout,
+#gameLayout.closed {
+    display: block;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+}
+
+.map-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: block;
+    touch-action: none;
+}
+
+/* FLOATING RESOURCE BAR */
+
+.topbar {
+    position: absolute;
+    z-index: 30;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+#gameName {
+    font-size: 17px;
+    margin-right: auto;
+}
+
+.topbar button {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 6px 10px;
+}
+
+.stats {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 7px;
+    margin: 8px 0 0;
+}
+
+.stat {
+    flex: 1 0 auto;
+    min-width: 76px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    background: #eef3e8;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.stat strong {
+    color: var(--text);
+    font-size: 16px;
+    margin-top: 3px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.toolbar {
+    position: absolute;
+    z-index: 35;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.toolbar button {
+    flex: 1 0 auto;
+    min-height: 58px;
+    min-width: 76px;
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.toolbar button:hover,
+.toolbar button.active {
+    background: #e2efd7;
+    border-color: #c6ddb9;
+}
+
+.toolbar img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+/* FLOATING CAMERA CONTROLS */
+
+.camera {
+    position: absolute;
+    z-index: 12;
+    right: 14px;
+    bottom: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.camera button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    min-width: 44px;
+    font-size: 17px;
+}
+
+/* CONSTRUCTION AND MANAGEMENT DRAWER */
+
+#side {
+    position: absolute;
+    z-index: 20;
+    left: 12px;
+    bottom: 96px;
+    width: min(430px, calc(100% - 80px));
+    max-height: min(48dvh, 480px);
+    padding: 14px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.panel-title {
+    position: sticky;
+    top: -14px;
+    z-index: 2;
+    padding: 8px 0;
+    background: var(--panel);
+}
+
+.panel-title h2 {
+    font-size: 18px;
+}
+
+#closePanel {
+    min-height: 34px;
+    padding: 5px 12px;
+}
+
+#side input,
+#side select {
+    background: #f3f6ee;
+    color: var(--text);
+}
+
+#side label {
+    color: var(--muted);
+}
+
+.catalogue {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.catalogue button {
+    min-width: 0;
+    min-height: 130px;
+    margin: 0 !important;
+    padding: 8px;
+    background: #f4f7ef;
+    border: 1px solid #dce6d3;
+    border-radius: 12px;
+}
+
+.catalogue button:hover,
+.catalogue button.selected {
+    background: #e2efd7;
+    border-color: #8ab974;
+}
+
+.catalogue strong {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.catalogue img {
+    width: 100%;
+    height: 82px !important;
+    object-fit: contain;
+}
+
+.catalogue .muted {
+    font-size: 10px;
+}
+
+.build-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    padding: 4px 0 8px;
+}
+
+.build-tabs button {
+    flex: none;
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+/* CONSTRUCTION CONFIRMATION */
+
+#plan {
+    position: absolute;
+    z-index: 40;
+    top: 140px;
+    left: 12px;
+    right: 12px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+}
+
+#planText {
+    font-size: 13px;
+    flex-basis: 100%;
+}
+
+#plan button {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+/* STATUS MESSAGES */
+
+#notice {
+    position: absolute;
+    z-index: 31;
+    top: 105px;
+    left: 12px;
+    right: auto;
+    max-width: calc(100% - 24px);
+    min-height: 0;
+    margin: 0;
+    padding: 8px 13px;
+    background: var(--panel);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.bar {
+    background: #e4eadf;
+}
+
+.fill {
+    background: #78b45e;
+}
+
+/* KEEP MAP ACCESSIBLE DURING PLACEMENT */
+
+#game.placing #side {
+    display: none !important;
+}
+
+#game.placing .camera {
+    bottom: 100px;
+}
+
+/* MOBILE AND SMALL SCREENS */
+
+@media (max-width: 800px) {
+
+    #menu {
+        padding: 14px;
+        margin: 0 auto;
+    }
+
+    .topbar {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        padding: 7px;
+    }
+
+    #gameName {
+        font-size: 14px;
+        flex-basis: 100%;
+    }
+
+    .topbar button {
+        font-size: 10px;
+        min-height: 28px;
+        padding: 5px 7px;
+    }
+
+    .stat {
+        padding: 5px 9px;
+        min-width: 65px;
+    }
+
+    .stat strong {
+        font-size: 13px;
+    }
+
+    #notice {
+        top: 132px;
+    }
+
+    #plan {
+        top: 172px;
+    }
+
+    .toolbar {
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+        padding: 5px;
+    }
+
+    .toolbar button {
+        min-width: 68px;
+        min-height: 54px;
+    }
+
+    #side {
+        left: 6px;
+        bottom: 82px;
+        width: calc(100% - 65px);
+        max-height: 42dvh;
+        padding: 10px;
+    }
+
+    .catalogue {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .camera {
+        right: 6px;
+        bottom: 85px;
+    }
+
+    #game.placing .camera {
+        bottom: 85px;
+    }
+
+}
+
+@media (max-height: 480px) {
+
+    #side {
+        max-height: 45dvh;
+    }
+
+    .topbar {
+        padding: 5px;
+    }
+
+    .stat {
+        padding: 3px 8px;
+    }
+
+    #notice {
+        top: 90px;
+    }
+
+    #plan {
+        top: 120px;
+    }
+
+}
