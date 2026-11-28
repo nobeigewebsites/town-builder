@@ -1,81 +1,81 @@
-/* =========================================
+/* ==========================================
    EVERHAVEN
-   MODERN INTERFACE V3
-   ========================================= */
+   PHASE 15.3 — INTERFACE ENGINE V4
+   ========================================== */
 
 (() => {
 
 'use strict';
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const game=$('game');
-const plan=$('plan');
-const side=$('side');
-const content=$('panelContent');
+const game = $('game');
+const side = $('side');
+const plan = $('plan');
+const content = $('panelContent');
+const toolbar = document.querySelector('.toolbar');
 
-const toolbar=document.querySelector('.toolbar');
-
-if(!game||!plan||!side||!content||!toolbar) {
+if (!game || !side || !plan || !content || !toolbar) {
 
     console.error('Everhaven UI: missing elements');
-
     return;
 
 }
 
-/* BRANDING */
+/* ==========================================
+   01 — BRANDING
+   ========================================== */
 
-document.title='Everhaven';
+document.title = 'Everhaven';
 
-const heading=document.querySelector('#menu h1');
+const heading = document.querySelector('#menu h1');
 
-if(heading)heading.textContent='Everhaven';
+if (heading) heading.textContent = 'Everhaven';
 
-const hero=document.querySelector('#menu .hero');
+const hero = document.querySelector('#menu .hero');
 
-if(hero) {
+if (hero) {
 
-    const paragraphs=hero.querySelectorAll('p');
+    const paragraphs = hero.querySelectorAll('p');
 
-    if(paragraphs[0]) {
+    if (paragraphs[0]) {
 
-        paragraphs[0].textContent=
+        paragraphs[0].textContent =
             'Your world. Your vision. Your rules.';
 
     }
 
-    if(paragraphs[1]) {
+    if (paragraphs[1]) {
 
-        paragraphs[1].textContent=
+        paragraphs[1].textContent =
             'Build · Create · Thrive';
 
     }
 
 }
 
-const heroIcon=document.querySelector('.hero-icon');
+const heroIcon = document.querySelector('.hero-icon');
 
-if(heroIcon) {
+if (heroIcon) {
 
-    const image=document.createElement('img');
+    const image = document.createElement('img');
 
-    image.src='./v2/housing/econManor.webp';
+    image.src = './v2/housing/econManor.webp';
 
-    image.alt='Everhaven manor';
+    image.alt = 'Everhaven manor';
 
-    image.style.cssText=
-        'width:220px;'+
-        'height:180px;'+
-        'object-fit:contain;';
+    image.style.cssText =
+        'width:220px;height:180px;object-fit:contain;';
 
     heroIcon.replaceChildren(image);
 
 }
 
-/* MODERN VECTOR ICONS */
+/* ==========================================
+   02 — NAVIGATION ICONS
+   ========================================== */
 
-const icons={
+const icons = {
 
     build:
         '<path d="M3 10L12 3l9 7v11H3z"/>'+
@@ -134,7 +134,7 @@ const icons={
 
 };
 
-const names={
+const names = {
 
     build:'Build',
     terrain:'Terrain',
@@ -152,44 +152,44 @@ const names={
 
 };
 
-const buttons=[
+const buttons = [
+
     ...toolbar.querySelectorAll('[data-panel]')
+
 ];
 
-for(const button of buttons) {
+for (const button of buttons) {
 
-    const id=button.dataset.panel;
+    const id = button.dataset.panel;
 
-    if(!icons[id])continue;
+    if (!icons[id]) continue;
 
-    const icon=document.createElement('span');
+    const icon = document.createElement('span');
 
-    icon.className='nav-icon';
+    icon.className = 'nav-icon';
 
-    icon.innerHTML=
-        '<svg viewBox="0 0 24 24" '+
-        'aria-hidden="true">'+
+    icon.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+
         icons[id]+
         '</svg>';
 
-    const label=document.createElement('span');
+    const label = document.createElement('span');
 
-    label.textContent=names[id];
+    label.textContent = names[id];
 
     button.replaceChildren(icon,label);
 
-    button.title=names[id];
+    button.title = names[id];
 
-    button.setAttribute(
-        'aria-label',names[id]
-    );
+    button.setAttribute('aria-label',names[id]);
 
-    button.addEventListener('click',()=>{
+    button.addEventListener('click',() => {
 
-        for(const other of buttons) {
+        for (const other of buttons) {
 
             other.classList.toggle(
-                'active',other===button
+                'active',
+                other === button
             );
 
         }
@@ -198,195 +198,779 @@ for(const button of buttons) {
 
 }
 
-/* CONSTRUCTION CATEGORY TABS */
+/* ==========================================
+   03 — SWIPE AND MOUSE DRAG ENGINE
+   ========================================== */
+
+const dragEnabled = new WeakSet();
+
+function enableDrag(element) {
+
+    if (dragEnabled.has(element)) return;
+
+    dragEnabled.add(element);
+
+    let active = false;
+    let moved = false;
+    let startX = 0;
+    let startScroll = 0;
+    let suppressClick = false;
+    let pointerId = null;
+
+    element.addEventListener('pointerdown',event => {
+
+        if (event.pointerType !== 'mouse') return;
+
+        if (event.button !== 0) return;
+
+        active = true;
+        moved = false;
+        suppressClick = false;
+
+        pointerId = event.pointerId;
+
+        startX = event.clientX;
+        startScroll = element.scrollLeft;
+
+    });
+
+    element.addEventListener('pointermove',event => {
+
+        if (!active) return;
+
+        if (event.pointerId !== pointerId) return;
+
+        const distance = event.clientX - startX;
+
+        if (Math.abs(distance) > 7 && !moved) {
+
+            moved = true;
+
+            element.classList.add('eh-dragging');
+
+            element.setPointerCapture(pointerId);
+
+        }
+
+        if (!moved) return;
+
+        element.scrollLeft = startScroll - distance;
+
+        event.preventDefault();
+
+    });
+
+    function finish(event) {
+
+        if (!active) return;
+
+        if (event.pointerId !== pointerId) return;
+
+        active = false;
+
+        suppressClick = moved;
+
+        element.classList.remove('eh-dragging');
+
+        if (element.hasPointerCapture(pointerId)) {
+
+            element.releasePointerCapture(pointerId);
+
+        }
+
+        pointerId = null;
+
+    }
+
+    element.addEventListener('pointerup',finish);
+
+    element.addEventListener('pointercancel',finish);
+
+    element.addEventListener('pointerleave',event => {
+
+        if (!moved) finish(event);
+
+    });
+
+    element.addEventListener('click',event => {
+
+        if (!suppressClick) return;
+
+        event.preventDefault();
+
+        event.stopImmediatePropagation();
+
+        suppressClick = false;
+
+    },true);
+
+    element.addEventListener('dragstart',event => {
+
+        event.preventDefault();
+
+    });
+
+    element.addEventListener('wheel',event => {
+
+        if (
+
+            element.scrollWidth <= element.clientWidth
+
+        ) return;
+
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+
+            return;
+
+        }
+
+        const delta = event.deltaY;
+
+        const maximum =
+            element.scrollWidth - element.clientWidth;
+
+        if (
+
+            (delta < 0 && element.scrollLeft <= 0) ||
+
+            (delta > 0 && element.scrollLeft >= maximum-1)
+
+        ) return;
+
+        element.scrollLeft += delta;
+
+        event.preventDefault();
+
+    },{passive:false});
+
+}
+
+/* ==========================================
+   04 — CATALOGUE MEMORY
+   ========================================== */
+
+const categoryPositions = new Map();
+
+let categoryStripPosition = 0;
+
+let searchText = '';
+
+let lastPanel = '';
+
+function makeButton(text,className) {
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+
+    button.textContent = text;
+
+    button.className = className || '';
+
+    return button;
+
+}
+
+/* ==========================================
+   05 — CONSTRUCTION CATALOGUE
+   ========================================== */
 
 function upgradeCatalogue() {
 
-    if($('panelTitle').textContent!=='Construction') {
+    const title = $('panelTitle')?.textContent || '';
+
+    const isCatalogue = title === 'Construction';
+
+    side.classList.toggle(
+
+        'everhaven-catalogue',
+
+        isCatalogue
+
+    );
+
+    if (!isCatalogue) {
+
+        if (lastPanel === 'Construction') {
+
+            searchText = '';
+
+        }
+
+        lastPanel = title;
 
         return;
 
     }
 
-    const select=content.querySelector('select');
+    lastPanel = title;
 
-    if(!select||select.dataset.upgraded)return;
+    const select = content.querySelector('select');
 
-    select.dataset.upgraded='true';
+    const catalogue = content.querySelector('.catalogue');
 
-    const tabs=document.createElement('div');
+    if (!select || !catalogue) return;
 
-    tabs.className='build-tabs';
+    if (select.dataset.ehUpgraded === 'true') return;
 
-    for(const option of select.options) {
+    select.dataset.ehUpgraded = 'true';
 
-        const button=document.createElement('button');
+    const category = select.value;
 
-        button.type='button';
+    const cards = [
 
-        button.textContent=option.textContent;
+        ...catalogue.querySelectorAll(':scope > button')
+
+    ];
+
+    /* Search header */
+
+    const header = document.createElement('div');
+
+    header.className = 'eh-catalogue-header';
+
+    const searchBox = document.createElement('div');
+
+    searchBox.className = 'eh-catalogue-search';
+
+    searchBox.innerHTML =
+
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+
+        '<circle cx="10" cy="10" r="6"/>'+
+
+        '<path d="M15 15l6 6"/>'+
+
+        '</svg>';
+
+    const search = document.createElement('input');
+
+    search.type = 'search';
+
+    search.placeholder = 'Search this category...';
+
+    search.value = searchText;
+
+    search.setAttribute(
+
+        'aria-label',
+
+        'Search buildings in this category'
+
+    );
+
+    searchBox.appendChild(search);
+
+    const count = document.createElement('span');
+
+    count.className = 'eh-catalogue-count';
+
+    header.append(searchBox,count);
+
+    /* Swipeable category strip */
+
+    const categories = document.createElement('div');
+
+    categories.className = 'eh-category-strip';
+
+    categories.setAttribute(
+
+        'aria-label',
+
+        'Building categories'
+
+    );
+
+    for (const option of select.options) {
+
+        const button = makeButton(option.textContent);
 
         button.classList.toggle(
+
             'selected',
-            option.value===select.value
+
+            option.value === category
+
         );
 
-        button.onclick=()=>{
+        button.setAttribute(
 
-            select.value=option.value;
+            'aria-pressed',
 
-            for(const tab of tabs.children) {
+            String(option.value === category)
 
-                tab.classList.toggle(
-                    'selected',tab===button
-                );
+        );
+
+        button.addEventListener('click',() => {
+
+            if (select.value === option.value) return;
+
+            categoryPositions.set(
+
+                category,
+
+                catalogue.scrollLeft
+
+            );
+
+            categoryStripPosition = categories.scrollLeft;
+
+            searchText = '';
+
+            select.value = option.value;
+
+            select.dispatchEvent(
+
+                new Event('change',{bubbles:true})
+
+            );
+
+        });
+
+        categories.appendChild(button);
+
+    }
+
+    const previous = select.previousElementSibling;
+
+    if (previous?.tagName === 'LABEL') {
+
+        previous.hidden = true;
+
+    }
+
+    select.hidden = true;
+
+    select.before(header,categories);
+
+    /* Carousel wrapper */
+
+    const wrapper = document.createElement('div');
+
+    wrapper.className = 'eh-carousel-wrap';
+
+    catalogue.before(wrapper);
+
+    wrapper.appendChild(catalogue);
+
+    catalogue.setAttribute(
+
+        'aria-label',
+
+        'Available buildings'
+
+    );
+
+    /* Empty search result */
+
+    const empty = document.createElement('div');
+
+    empty.className = 'eh-empty';
+
+    empty.textContent = 'No matching buildings in this category.';
+
+    empty.hidden = true;
+
+    wrapper.appendChild(empty);
+
+    /* Carousel navigation */
+
+    const footer = document.createElement('div');
+
+    footer.className = 'eh-carousel-footer';
+
+    const left = makeButton('‹','eh-scroll-button');
+
+    const right = makeButton('›','eh-scroll-button');
+
+    left.setAttribute('aria-label','Previous buildings');
+
+    right.setAttribute('aria-label','Next buildings');
+
+    const hint = document.createElement('span');
+
+    hint.textContent = 'Swipe or drag to explore · Tap to build';
+
+    left.onclick = () => {
+
+        catalogue.scrollBy({
+
+            left:-Math.max(160,catalogue.clientWidth*.7),
+
+            behavior:'smooth'
+
+        });
+
+    };
+
+    right.onclick = () => {
+
+        catalogue.scrollBy({
+
+            left:Math.max(160,catalogue.clientWidth*.7),
+
+            behavior:'smooth'
+
+        });
+
+    };
+
+    footer.append(left,hint,right);
+
+    wrapper.after(footer);
+
+    /* Remove redundant instructions */
+
+    for (const paragraph of content.querySelectorAll('p')) {
+
+        if (
+
+            paragraph.textContent.startsWith(
+
+                'Select a building, choose a plot'
+
+            )
+
+        ) {
+
+            paragraph.hidden = true;
+
+        }
+
+    }
+
+    /* Search current category */
+
+    function filterCards() {
+
+        const query = search.value.trim().toLowerCase();
+
+        searchText = search.value;
+
+        let visible = 0;
+
+        for (const card of cards) {
+
+            const matches =
+
+                card.textContent.toLowerCase().includes(query);
+
+            card.hidden = !matches;
+
+            if (matches) visible++;
+
+        }
+
+        count.textContent =
+
+            visible + (visible === 1 ? ' building' : ' buildings');
+
+        empty.hidden = visible !== 0;
+
+        catalogue.hidden = visible === 0;
+
+        updateArrows();
+
+    }
+
+    function updateArrows() {
+
+        left.disabled = catalogue.scrollLeft <= 2;
+
+        right.disabled =
+
+            catalogue.scrollLeft + catalogue.clientWidth >=
+
+            catalogue.scrollWidth - 2;
+
+    }
+
+    search.addEventListener('input',() => {
+
+        catalogue.scrollLeft = 0;
+
+        filterCards();
+
+    });
+
+    catalogue.addEventListener('scroll',() => {
+
+        categoryPositions.set(
+
+            category,
+
+            catalogue.scrollLeft
+
+        );
+
+        updateArrows();
+
+    },{passive:true});
+
+    categories.addEventListener('scroll',() => {
+
+        categoryStripPosition = categories.scrollLeft;
+
+    },{passive:true});
+
+    enableDrag(categories);
+
+    enableDrag(catalogue);
+
+    for (const card of cards) {
+
+        card.addEventListener('click',() => {
+
+            categoryPositions.set(
+
+                category,
+
+                catalogue.scrollLeft
+
+            );
+
+        });
+
+    }
+
+    filterCards();
+
+    requestAnimationFrame(() => {
+
+        catalogue.scrollLeft =
+
+            categoryPositions.get(category) || 0;
+
+        categories.scrollLeft = categoryStripPosition;
+
+        const selected =
+
+            categories.querySelector('.selected');
+
+        if (selected) {
+
+            const outer = categories.getBoundingClientRect();
+
+            const inner = selected.getBoundingClientRect();
+
+            if (inner.left < outer.left) {
+
+                categories.scrollLeft -=
+
+                    outer.left - inner.left;
+
+            } else if (inner.right > outer.right) {
+
+                categories.scrollLeft +=
+
+                    inner.right - outer.right;
 
             }
 
-            select.dispatchEvent(
-                new Event('change',{
-                    bubbles:true
-                })
-            );
+        }
 
-        };
+        updateArrows();
 
-        tabs.appendChild(button);
-
-    }
-
-    const previous=select.previousElementSibling;
-
-    if(previous?.tagName==='LABEL') {
-
-        previous.hidden=true;
-
-    }
-
-    select.hidden=true;
-
-    select.before(tabs);
+    });
 
 }
 
-/* PLACEMENT MODE */
+/* ==========================================
+   06 — PLACEMENT CONTROLS
+   ========================================== */
+
+plan.classList.add('eh-placement');
+
+const placementLabels = {
+
+    confirm:'✓ Place',
+
+    rotate:'↻ Rotate',
+
+    cancel:'✕ Cancel',
+
+    bend:'↳ Change bend'
+
+};
 
 function updatePlacement() {
 
-    const placing=
-        !plan.classList.contains('hidden')&&
+    const placing =
+
+        !plan.classList.contains('hidden') &&
+
         !game.classList.contains('hidden');
 
-    if(game.classList.contains('placing')!==placing) {
+    game.classList.toggle('placing',placing);
 
-        game.classList.toggle(
-            'placing',placing
-        );
+    for (const [id,label] of Object.entries(placementLabels)) {
+
+        const button = $(id);
+
+        if (!button) continue;
+
+        let text = label;
+
+        if (id === 'confirm') {
+
+            const message = $('planText')?.textContent || '';
+
+            if (/demolition|remove|demolish/i.test(message)) {
+
+                text = 'Confirm removal';
+
+            }
+
+        }
+
+        if (button.textContent !== text) {
+
+            button.textContent = text;
+
+        }
+
+    }
+
+    if ($('rotate')) {
+
+        $('rotate').hidden = $('rotate').disabled;
+
+    }
+
+    if ($('bend')) {
+
+        $('bend').hidden = $('bend').disabled;
 
     }
 
 }
 
-new MutationObserver(
-    updatePlacement
-).observe(plan,{
+/* ==========================================
+   07 — INTERFACE OBSERVERS
+   ========================================== */
 
-    attributes:true,
-    attributeFilter:['class']
-
-});
-
-new MutationObserver(
-    updatePlacement
-).observe(game,{
-
-    attributes:true,
-    attributeFilter:['class']
-
-});
-
-new MutationObserver(
-    upgradeCatalogue
-).observe(content,{
+new MutationObserver(upgradeCatalogue).observe(content,{
 
     childList:true,
+
     subtree:true
 
 });
 
-new MutationObserver(()=>{
+new MutationObserver(updatePlacement).observe(plan,{
 
-    if(side.classList.contains('hidden')) {
+    attributes:true,
 
-        for(const button of buttons) {
+    attributeFilter:['class','disabled'],
+
+    childList:true,
+
+    characterData:true,
+
+    subtree:true
+
+});
+
+new MutationObserver(updatePlacement).observe(game,{
+
+    attributes:true,
+
+    attributeFilter:['class']
+
+});
+
+new MutationObserver(() => {
+
+    if (side.classList.contains('hidden')) {
+
+        for (const button of buttons) {
 
             button.classList.remove('active');
 
         }
+
+    } else {
+
+        upgradeCatalogue();
 
     }
 
 }).observe(side,{
 
     attributes:true,
+
     attributeFilter:['class']
 
 });
 
-/* KEYBOARD SHORTCUTS */
+/* ==========================================
+   08 — KEYBOARD SHORTCUTS
+   ========================================== */
 
-document.addEventListener('keydown',event=>{
+document.addEventListener('keydown',event => {
 
-    if(game.classList.contains('hidden'))return;
+    if (game.classList.contains('hidden')) return;
 
-    if(
+    if (
+
         ['INPUT','SELECT','TEXTAREA','BUTTON']
-        .includes(event.target?.tagName)
-    )return;
 
-    const placing=
+        .includes(event.target?.tagName)
+
+    ) return;
+
+    const placing =
+
         !plan.classList.contains('hidden');
 
-    if(event.key==='Escape') {
+    if (event.key === 'Escape') {
 
-        if(placing) {
+        if (placing) {
 
-            $('cancel').click();
+            $('cancel')?.click();
 
-        }else if(!side.classList.contains('hidden')) {
+        } else if (!side.classList.contains('hidden')) {
 
-            $('closePanel').click();
-
-        }
-
-    }
-
-    if(event.key.toLowerCase()==='r') {
-
-        if(placing&&!$('rotate').disabled) {
-
-            $('rotate').click();
+            $('closePanel')?.click();
 
         }
 
     }
 
-    if(event.key==='Enter') {
+    if (event.key.toLowerCase() === 'r') {
 
-        if(placing&&!$('confirm').disabled) {
+        if (placing && !$('rotate')?.disabled) {
 
-            $('confirm').click();
+            $('rotate')?.click();
+
+        }
+
+    }
+
+    if (event.key === 'Enter') {
+
+        if (placing && !$('confirm')?.disabled) {
+
+            $('confirm')?.click();
 
         }
 
     }
 
 });
+
+/* ==========================================
+   09 — INITIALISE
+   ========================================== */
 
 upgradeCatalogue();
 
 updatePlacement();
 
-console.info('Everhaven — Interface V3 ready');
+console.info(
+
+    'Everhaven — Interface V4: swipeable catalogue ready'
+
+);
 
 })();
