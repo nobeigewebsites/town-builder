@@ -251,21 +251,38 @@ footer{text-align:center;padding:16px;color:var(--muted)}
           placeholder="My new town">
 
    <label for="landscape">Landscape</label>
-   <select id="landscape">
-    <option value="countryside">Countryside</option>
-    <option value="coast">Coastal town</option>
-    <option value="island">Island</option>
-    <option value="flat">Open grassland</option>
-   </select>
+  <label for="landscape">Landscape</label>
+<select id="landscape">
+    <option value="countryside">
+        Buttercup Valley — Countryside
+    </option>
+    <option value="coast">
+        Olive Coast — Coastal
+    </option>
+    <option value="island">
+        Coral Bay — Island
+    </option>
+    <option value="flat">
+        Meadow Plains — Open grassland
+    </option>
+</select>
 
    <label for="mapSize">Map size</label>
-   <select id="mapSize">
-    <option value="32">Small — 32 × 32</option>
-    <option value="48" selected>Medium — 48 × 48</option>
-    <option value="64">Large — 64 × 64</option>
-   </select>
+  <select id="mapSize">
+    <option value="64">
+        Village — 64 × 64
+    </option>
 
-   <p class="muted">Starting funds: £20,000</p>
+    <option value="128" selected>
+        Town — 128 × 128
+    </option>
+
+    <option value="256">
+        City — 256 × 256
+    </option>
+</select>
+
+   <p class="muted">Starting funds: £ 100,000</p>
 
    <button id="createTown" class="confirm">
     Create town
