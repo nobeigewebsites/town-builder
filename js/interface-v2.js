@@ -1,129 +1,195 @@
-/* ==========================================
-   BUTTERCUP VALLEY
-   MODERN INTERFACE V2
-   ========================================== */
+/* =========================================
+   EVERHAVEN
+   MODERN INTERFACE V3
+   ========================================= */
 
 (() => {
 
 'use strict';
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-const game = $('game');
-const plan = $('plan');
-const side = $('side');
-const content = $('panelContent');
-const toolbar = document.querySelector('.toolbar');
+const game=$('game');
+const plan=$('plan');
+const side=$('side');
+const content=$('panelContent');
 
-if (!game || !plan || !side || !toolbar || !content) {
+const toolbar=document.querySelector('.toolbar');
 
-    console.error('Modern interface: missing game elements');
+if(!game||!plan||!side||!content||!toolbar) {
+
+    console.error('Everhaven UI: missing elements');
 
     return;
 
 }
 
-// ==========================================
-// 01 — GAME BRANDING
-// ==========================================
+/* BRANDING */
 
-document.title = 'Buttercup Valley';
+document.title='Everhaven';
 
-const heading = document.querySelector('#menu h1');
+const heading=document.querySelector('#menu h1');
 
-if (heading) {
+if(heading)heading.textContent='Everhaven';
 
-    heading.textContent = 'Buttercup Valley';
+const hero=document.querySelector('#menu .hero');
+
+if(hero) {
+
+    const paragraphs=hero.querySelectorAll('p');
+
+    if(paragraphs[0]) {
+
+        paragraphs[0].textContent=
+            'Your world. Your vision. Your rules.';
+
+    }
+
+    if(paragraphs[1]) {
+
+        paragraphs[1].textContent=
+            'Build · Create · Thrive';
+
+    }
 
 }
 
-const subtitle = document.querySelector('#menu .hero .muted');
+const heroIcon=document.querySelector('.hero-icon');
 
-if (subtitle) {
+if(heroIcon) {
 
-    subtitle.textContent = 'Build your world, your way.';
+    const image=document.createElement('img');
 
-}
+    image.src='./v2/housing/econManor.webp';
 
-const heroIcon = document.querySelector('.hero-icon');
+    image.alt='Everhaven manor';
 
-if (heroIcon) {
-
-    const image = document.createElement('img');
-
-    image.src = './v2/housing/econManor.webp';
-
-    image.alt = 'Buttercup Valley manor';
-
-    image.style.cssText =
-
-        'width:180px;' +
-        'height:150px;' +
+    image.style.cssText=
+        'width:220px;'+
+        'height:180px;'+
         'object-fit:contain;';
 
     heroIcon.replaceChildren(image);
 
 }
 
-// ==========================================
-// 02 — MODERN NAVIGATION ICONS
-// ==========================================
+/* MODERN VECTOR ICONS */
 
-const navigation = {
+const icons={
 
-    build: ['Build', 'build'],
-    terrain: ['Terrain', 'landscape'],
-    transport: ['Transport', 'transport'],
-    utilities: ['Utilities', 'power'],
-    landscape: ['Landscaping', 'landscape'],
-    habitats: ['Wildlife', 'people'],
-    population: ['Population', 'people'],
-    finance: ['Finances', 'statistics'],
-    inventory: ['Inventory', 'industry'],
-    trade: ['Trade', 'shop'],
-    research: ['Research', 'achievement'],
-    achievements: ['Achievements', 'trophy'],
-    settings: ['Settings', 'settings']
+    build:
+        '<path d="M3 10L12 3l9 7v11H3z"/>'+
+        '<path d="M9 21v-8h6v8"/>',
+
+    terrain:
+        '<path d="M2 20L9 7l5 8 3-5 5 10z"/>'+
+        '<circle cx="18" cy="5" r="2"/>',
+
+    transport:
+        '<rect x="5" y="3" width="14" height="15" rx="4"/>'+
+        '<path d="M5 11h14M8 21l2-3m6 3-2-3"/>'+
+        '<circle cx="9" cy="14" r=".8"/>'+
+        '<circle cx="15" cy="14" r=".8"/>',
+
+    utilities:
+        '<path d="M13 2L4 14h7l-1 8 10-13h-8z"/>',
+
+    landscape:
+        '<path d="M12 22v-7M12 3L5 12h4l-5 6h16l-5-6h4z"/>',
+
+    habitats:
+        '<ellipse cx="12" cy="16" rx="5" ry="4"/>'+
+        '<ellipse cx="5" cy="9" rx="2" ry="3"/>'+
+        '<ellipse cx="10" cy="5" rx="2" ry="3"/>'+
+        '<ellipse cx="15" cy="5" rx="2" ry="3"/>'+
+        '<ellipse cx="20" cy="9" rx="2" ry="3"/>',
+
+    population:
+        '<circle cx="9" cy="7" r="3"/>'+
+        '<path d="M2 21v-4a7 7 0 0114 0v4"/>'+
+        '<path d="M17 4a3 3 0 010 6m1 3a5 5 0 014 5v3"/>',
+
+    finance:
+        '<circle cx="12" cy="12" r="9"/>'+
+        '<path d="M15 7h-3a3 3 0 00-3 3v7m-2-5h7m-7 5h9"/>',
+
+    inventory:
+        '<path d="M3 7l9-4 9 4v12l-9 3-9-3z"/>'+
+        '<path d="M3 7l9 4 9-4M12 11v11M7 5l10 4"/>',
+
+    trade:
+        '<path d="M3 7h17l-4-4m4 4-4 4"/>'+
+        '<path d="M21 17H4l4-4m-4 4 4 4"/>',
+
+    research:
+        '<path d="M9 3h6m-5 0v7L4 20h16l-6-10V3M7 15h10"/>',
+
+    achievements:
+        '<path d="M7 3h10v7a5 5 0 01-10 0z"/>'+
+        '<path d="M7 5H3v3a4 4 0 004 4m10-7h4v3a4 4 0 01-4 4M12 15v5m-5 1h10"/>',
+
+    settings:
+        '<circle cx="12" cy="12" r="4"/>'+
+        '<path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>'
 
 };
 
-const buttons = [...toolbar.querySelectorAll('[data-panel]')];
+const names={
 
-for (const button of buttons) {
+    build:'Build',
+    terrain:'Terrain',
+    transport:'Transport',
+    utilities:'Utilities',
+    landscape:'Landscape',
+    habitats:'Wildlife',
+    population:'Residents',
+    finance:'Finances',
+    inventory:'Storage',
+    trade:'Trade',
+    research:'Research',
+    achievements:'Rewards',
+    settings:'Settings'
 
-    const id = button.dataset.panel;
+};
 
-    const item = navigation[id];
+const buttons=[
+    ...toolbar.querySelectorAll('[data-panel]')
+];
 
-    if (!item) continue;
+for(const button of buttons) {
 
-    const [name, icon] = item;
+    const id=button.dataset.panel;
 
-    const image = document.createElement('img');
+    if(!icons[id])continue;
 
-    image.src = './v2/icons/' + icon + '.webp';
+    const icon=document.createElement('span');
 
-    image.alt = '';
+    icon.className='nav-icon';
 
-    image.draggable = false;
+    icon.innerHTML=
+        '<svg viewBox="0 0 24 24" '+
+        'aria-hidden="true">'+
+        icons[id]+
+        '</svg>';
 
-    const label = document.createElement('span');
+    const label=document.createElement('span');
 
-    label.textContent = name;
+    label.textContent=names[id];
 
-    button.replaceChildren(image, label);
+    button.replaceChildren(icon,label);
 
-    button.title = name;
+    button.title=names[id];
 
-    button.setAttribute('aria-label', name);
+    button.setAttribute(
+        'aria-label',names[id]
+    );
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click',()=>{
 
-        for (const other of buttons) {
+        for(const other of buttons) {
 
             other.classList.toggle(
-                'active',
-                other === button
+                'active',other===button
             );
 
         }
@@ -132,57 +198,55 @@ for (const button of buttons) {
 
 }
 
-// ==========================================
-// 03 — BUILDING CATEGORY TABS
-// ==========================================
+/* CONSTRUCTION CATEGORY TABS */
 
 function upgradeCatalogue() {
 
-    if ($('panelTitle').textContent !== 'Construction') {
+    if($('panelTitle').textContent!=='Construction') {
 
         return;
 
     }
 
-    const select = content.querySelector('select');
+    const select=content.querySelector('select');
 
-    if (!select || select.dataset.upgraded) {
+    if(!select||select.dataset.upgraded)return;
 
-        return;
+    select.dataset.upgraded='true';
 
-    }
+    const tabs=document.createElement('div');
 
-    select.dataset.upgraded = 'true';
+    tabs.className='build-tabs';
 
-    const tabs = document.createElement('div');
+    for(const option of select.options) {
 
-    tabs.className = 'build-tabs';
+        const button=document.createElement('button');
 
-    for (const option of select.options) {
+        button.type='button';
 
-        const button = document.createElement('button');
-
-        button.type = 'button';
-
-        button.textContent = option.textContent;
+        button.textContent=option.textContent;
 
         button.classList.toggle(
-
             'selected',
-            option.value === select.value
-
+            option.value===select.value
         );
 
-        button.onclick = () => {
+        button.onclick=()=>{
 
-            select.value = option.value;
+            select.value=option.value;
+
+            for(const tab of tabs.children) {
+
+                tab.classList.toggle(
+                    'selected',tab===button
+                );
+
+            }
 
             select.dispatchEvent(
-
-                new Event('change', {
-                    bubbles: true
+                new Event('change',{
+                    bubbles:true
                 })
-
             );
 
         };
@@ -191,96 +255,70 @@ function upgradeCatalogue() {
 
     }
 
-    const previous = select.previousElementSibling;
+    const previous=select.previousElementSibling;
 
-    if (previous?.tagName === 'LABEL') {
+    if(previous?.tagName==='LABEL') {
 
-        previous.hidden = true;
+        previous.hidden=true;
 
     }
 
-    select.hidden = true;
+    select.hidden=true;
 
     select.before(tabs);
 
-    const selected = tabs.querySelector('.selected');
+}
 
-    if (selected) {
+/* PLACEMENT MODE */
 
-        selected.scrollIntoView({
+function updatePlacement() {
 
-            block: 'nearest',
-            inline: 'nearest'
+    const placing=
+        !plan.classList.contains('hidden')&&
+        !game.classList.contains('hidden');
 
-        });
+    if(game.classList.contains('placing')!==placing) {
+
+        game.classList.toggle(
+            'placing',placing
+        );
 
     }
 
 }
 
-// ==========================================
-// 04 — CLEAR MAP WHILE BUILDING
-// ==========================================
-
-function updatePlacement() {
-
-    const placing =
-
-        !plan.classList.contains('hidden') &&
-
-        !game.classList.contains('hidden');
-
-    game.classList.toggle('placing', placing);
-
-}
-
-const planObserver = new MutationObserver(
-
+new MutationObserver(
     updatePlacement
+).observe(plan,{
 
-);
-
-planObserver.observe(plan, {
-
-    attributes: true,
-    attributeFilter: ['class']
+    attributes:true,
+    attributeFilter:['class']
 
 });
 
-const gameObserver = new MutationObserver(
-
+new MutationObserver(
     updatePlacement
+).observe(game,{
 
-);
-
-gameObserver.observe(game, {
-
-    attributes: true,
-    attributeFilter: ['class']
+    attributes:true,
+    attributeFilter:['class']
 
 });
 
-// ==========================================
-// 05 — WATCH CONSTRUCTION PANEL
-// ==========================================
+new MutationObserver(
+    upgradeCatalogue
+).observe(content,{
 
-const panelObserver = new MutationObserver(() => {
-
-    upgradeCatalogue();
-
-});
-
-panelObserver.observe(content, {
-
-    childList: true
+    childList:true,
+    subtree:true
 
 });
 
-const sideObserver = new MutationObserver(() => {
+new MutationObserver(()=>{
 
-    if (side.classList.contains('hidden')) {
+    if(side.classList.contains('hidden')) {
 
-        for (const button of buttons) {
+        for(const button of buttons) {
 
             button.classList.remove('active');
 
@@ -288,46 +326,34 @@ const sideObserver = new MutationObserver(() => {
 
     }
 
-});
+}).observe(side,{
 
-sideObserver.observe(side, {
-
-    attributes: true,
-    attributeFilter: ['class']
+    attributes:true,
+    attributeFilter:['class']
 
 });
 
-// ==========================================
-// 06 — KEYBOARD SHORTCUTS
-// ==========================================
+/* KEYBOARD SHORTCUTS */
 
-document.addEventListener('keydown', event => {
+document.addEventListener('keydown',event=>{
 
-    if (game.classList.contains('hidden')) {
+    if(game.classList.contains('hidden'))return;
 
-        return;
-
-    }
-
-    if (
-
-        ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON']
-
+    if(
+        ['INPUT','SELECT','TEXTAREA','BUTTON']
         .includes(event.target?.tagName)
+    )return;
 
-    ) {
+    const placing=
+        !plan.classList.contains('hidden');
 
-        return;
+    if(event.key==='Escape') {
 
-    }
-
-    if (event.key === 'Escape') {
-
-        if (!plan.classList.contains('hidden')) {
+        if(placing) {
 
             $('cancel').click();
 
-        } else if (!side.classList.contains('hidden')) {
+        }else if(!side.classList.contains('hidden')) {
 
             $('closePanel').click();
 
@@ -335,14 +361,9 @@ document.addEventListener('keydown', event => {
 
     }
 
-    if (event.key.toLowerCase() === 'r') {
+    if(event.key.toLowerCase()==='r') {
 
-        if (
-
-            !plan.classList.contains('hidden') &&
-            !$('rotate').disabled
-
-        ) {
+        if(placing&&!$('rotate').disabled) {
 
             $('rotate').click();
 
@@ -350,14 +371,9 @@ document.addEventListener('keydown', event => {
 
     }
 
-    if (event.key === 'Enter') {
+    if(event.key==='Enter') {
 
-        if (
-
-            !plan.classList.contains('hidden') &&
-            !$('confirm').disabled
-
-        ) {
+        if(placing&&!$('confirm').disabled) {
 
             $('confirm').click();
 
@@ -367,18 +383,10 @@ document.addEventListener('keydown', event => {
 
 });
 
-// ==========================================
-// 07 — INITIALISE
-// ==========================================
-
 upgradeCatalogue();
 
 updatePlacement();
 
-console.info(
-
-    'Buttercup Valley modern interface V2 ready'
-
-);
+console.info('Everhaven — Interface V3 ready');
 
 })();
