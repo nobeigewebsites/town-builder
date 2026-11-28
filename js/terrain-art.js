@@ -290,9 +290,9 @@ function generate(t,signature) {
 
                 if(texture[ti+3]>220) {
 
-                    r=mix(r,texture[ti],.24);
-                    g=mix(g,texture[ti+1],.24);
-                    b=mix(b,texture[ti+2],.24);
+                   r=mix(r,texture[ti],.07);
+g=mix(g,texture[ti+1],.07);
+b=mix(b,texture[ti+2],.07);
 
                 }
 
@@ -481,7 +481,7 @@ R.drawTerrain=function() {
             0,0,t.width,t.height
         ),
         null,
-        'rgba(255,248,230,.30)',
+        'rgba(255,248,230,.10)',
         1
     );
 
@@ -520,7 +520,7 @@ R.setWorld=function(world) {
 
     this.zoom=Math.max(
         this.zoom,
-        this.width<650?.85:1.1
+       this.width<650?1.25:1.55
     );
 
     this.ox=this.width/2-
