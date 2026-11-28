@@ -1,15 +1,26 @@
-/* BUTTERCUP VALLEY
-   Modern gameplay interface V2
-*/
+/* =========================================
+   EVERHAVEN
+   PHASE 15.1 — VISUAL TRANSFORMATION
+   ========================================= */
 
 :root {
-    --bg: #edf2e6;
-    --panel: #fffdf7;
-    --border: #d9e2d0;
-    --text: #263d32;
-    --muted: #728174;
-    --accent: #65a64c;
-    --shadow: 0 5px 24px #263d3220;
+    --peach: #F7D5C5;
+    --pink: #E9A6B7;
+    --rose: #C9788C;
+    --ivory: #FFF8F3;
+    --lavender: #D8C8E8;
+    --gold: #E8BA83;
+    --sage: #91B497;
+    --deep-rose: #824657;
+
+    --bg: #FFF8F3;
+    --panel: #FFF8F3;
+    --border: #EBD4D2;
+    --text: #593E48;
+    --muted: #987783;
+    --accent: #C9788C;
+
+    --shadow: 0 8px 30px rgba(94,54,68,.15);
 }
 
 * {
@@ -18,112 +29,154 @@
 
 body {
     margin: 0;
-    background: var(--bg);
+    background: var(--ivory);
     color: var(--text);
-    font-family: system-ui, Arial, sans-serif;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+    font-size: 14px;
 }
 
 button, input, select {
     font: inherit;
     color: var(--text);
-    background: #f0f4ea;
+    background: #F9EAE4;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 13px;
+    padding: 11px 15px;
 }
 
 button {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 700;
     min-height: 42px;
-    transition: background .15s, transform .15s;
+    transition:
+        background .18s,
+        transform .18s,
+        box-shadow .18s;
 }
 
 button:hover {
-    background: #e0edda;
+    background: #F3D2D9;
+    filter: none;
+    box-shadow: 0 3px 10px #82465715;
 }
 
 button:active {
-    transform: scale(.97);
+    transform: scale(.96);
 }
 
 button:disabled {
-    opacity: .45;
+    opacity: .4;
     cursor: default;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+}
+
+.confirm {
+    background: linear-gradient(
+        135deg, #C9788C, #B6657D
+    );
+    border-color: transparent;
+    color: white;
+}
+
+.confirm:hover {
+    background: #B6657D;
+}
+
+.danger {
+    background: #F8D7DB;
+    color: #A34759;
+}
+
+.selected {
+    outline: 2px solid var(--rose);
+    background: #F6D6DF;
 }
 
 .hidden {
     display: none !important;
 }
 
-.confirm {
-    background: #69a84e;
-    color: white;
-    border-color: #69a84e;
-}
-
-.confirm:hover {
-    background: #57943d;
-}
-
-.danger {
-    background: #fbe3df;
-    color: #a53b36;
-    border-color: #edc5bf;
-}
-
-.selected {
-    outline: 2px solid #65a64c;
-    background: #e1f0d5;
-}
-
-.good {
-    color: #387d35;
-}
-
-.bad {
-    color: #b73d36;
-}
-
 .muted {
     color: var(--muted);
     font-size: 12px;
+    line-height: 1.5;
+}
+
+.good {
+    color: #427D5B;
+}
+
+.bad {
+    color: #B74B65;
 }
 
 h1, h2, h3 {
-    color: var(--text);
+    color: var(--deep-rose);
+}
+
+a {
+    color: var(--deep-rose);
 }
 
 .row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-/* MAIN MENU */
+/* =========================================
+   MAIN MENU
+   ========================================= */
 
 #menu {
-    max-width: 960px;
-    margin: 25px auto;
-    padding: 24px;
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+body:has(#game.hidden) {
+    min-height: 100dvh;
+    background: radial-gradient(
+        ellipse at top,
+        #FCE6D7,
+        #F3CFDA 55%,
+        #E5D8ED
+    );
 }
 
 .hero {
-    padding: 25px 10px;
     text-align: center;
+    padding: 25px 0 35px;
 }
 
 .hero h1 {
-    font-size: 38px;
-    letter-spacing: -1.5px;
+    font-size: clamp(42px, 7vw, 76px);
+    letter-spacing: -3px;
+    font-weight: 800;
+    margin: 10px 0;
+    color: var(--deep-rose);
+}
+
+.hero p {
+    color: #987080;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
 }
 
 .panel, .town-card, .box {
-    background: var(--panel);
+    background: var(--ivory);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 15px;
+    border-radius: 22px;
+    padding: 18px;
 }
 
 .panel {
@@ -134,194 +187,297 @@ h1, h2, h3 {
     margin: 10px 0;
 }
 
-a {
-    color: #387d35;
+.panel input,
+.panel select {
+    width: 100%;
+    margin: 5px 0;
 }
 
-/* FULL SCREEN GAME */
+#createTown {
+    width: 100%;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--deep-rose);
+}
+
+/* =========================================
+   FULLSCREEN WORLD
+   ========================================= */
 
 #game {
     position: fixed;
     inset: 0;
     overflow: hidden;
-    background: #a5c786;
+    background: #A9D9ED;
 }
 
 #gameLayout,
 #gameLayout.closed {
-    display: block;
     position: absolute;
     inset: 0;
+    display: block;
     min-height: 0;
 }
 
 .map-wrap {
     position: absolute;
     inset: 0;
+    background: #A9D9ED;
     overflow: hidden;
 }
 
 #map {
+    display: block;
     width: 100%;
     height: 100%;
     min-height: 0;
-    display: block;
     touch-action: none;
+    cursor: grab;
 }
 
-/* FLOATING RESOURCE BAR */
+#map:active {
+    cursor: grabbing;
+}
+
+/* =========================================
+   FLOATING RESOURCE BAR
+   ========================================= */
 
 .topbar {
     position: absolute;
     z-index: 30;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    padding: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 15px;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    padding: 12px 15px;
+    border: 1px solid #FFFFFF;
+    border-radius: 23px;
+    background: rgba(255,248,243,.96);
     box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
 }
 
 #gameName {
-    font-size: 17px;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--deep-rose);
     margin-right: auto;
 }
 
 .topbar button {
     font-size: 12px;
-    min-height: 32px;
-    padding: 6px 10px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    background: #F7E1E5;
+    border: none;
 }
 
 .stats {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
-    gap: 7px;
-    margin: 8px 0 0;
+    gap: 8px;
+    margin: 10px 0 0;
+    scrollbar-width: thin;
 }
 
 .stat {
     flex: 1 0 auto;
-    min-width: 76px;
-    padding: 7px 12px;
-    border-radius: 9px;
-    background: #eef3e8;
-    color: var(--muted);
-    font-size: 10px;
+    min-width: 90px;
+    border-radius: 14px;
+    padding: 9px 14px;
+    background: #F6E4D9;
+    color: #896474;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.stat:nth-child(2) {
+    background: #F9E4BF;
+}
+
+.stat:nth-child(3) {
+    background: #F5D5DF;
+}
+
+.stat:nth-child(4) {
+    background: #E8DDF2;
+}
+
+.stat:nth-child(5) {
+    background: #DCEBDD;
+}
+
+.stat:nth-child(6) {
+    background: #F6DDCC;
+}
+
+.stat:nth-child(7) {
+    background: #E7E2F1;
 }
 
 .stat strong {
-    color: var(--text);
-    font-size: 16px;
-    margin-top: 3px;
+    display: block;
+    color: var(--deep-rose);
+    font-size: 19px;
+    font-weight: 800;
+    margin-top: 4px;
 }
 
-/* BOTTOM NAVIGATION */
+/* =========================================
+   MAIN NAVIGATION
+   ========================================= */
 
 .toolbar {
     position: absolute;
     z-index: 35;
-    bottom: 12px;
-    left: 12px;
-    right: 12px;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 24px);
     display: flex;
-    gap: 6px;
-    padding: 8px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
     overflow-x: auto;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    border: 1px solid white;
+    border-radius: 25px;
+    background: rgba(255,248,243,.97);
     box-shadow: var(--shadow);
+    scrollbar-width: thin;
 }
 
 .toolbar button {
-    flex: 1 0 auto;
-    min-height: 58px;
-    min-width: 76px;
-    padding: 7px 12px;
+    flex: 0 0 auto;
+    min-width: 72px;
+    min-height: 68px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    font-size: 11px;
+    gap: 5px;
+    padding: 5px 9px;
+    border: none;
     background: transparent;
-    border: 1px solid transparent;
+    color: var(--deep-rose);
+    font-size: 11px;
 }
 
 .toolbar button:hover,
 .toolbar button.active {
-    background: #e2efd7;
-    border-color: #c6ddb9;
+    background: #F8DDE3;
 }
 
-.toolbar img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
+.nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: #F2C3CE;
+    color: var(--deep-rose);
 }
 
-/* FLOATING CAMERA CONTROLS */
+.nav-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.toolbar button:nth-child(3n+2) .nav-icon {
+    background: var(--peach);
+}
+
+.toolbar button:nth-child(3n+3) .nav-icon {
+    background: var(--lavender);
+}
+
+.toolbar button[data-panel="landscape"] .nav-icon,
+.toolbar button[data-panel="terrain"] .nav-icon {
+    background: #DCEBDD;
+}
+
+/* =========================================
+   CAMERA CONTROLS
+   ========================================= */
 
 .camera {
     position: absolute;
+    right: 16px;
+    bottom: 120px;
     z-index: 12;
-    right: 14px;
-    bottom: 100px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 9px;
 }
 
 .camera button {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 16px;
+    border: 1px solid white;
+    background: var(--ivory);
+    color: var(--deep-rose);
     box-shadow: var(--shadow);
-    min-width: 44px;
-    font-size: 17px;
+    font-size: 20px;
 }
 
-/* CONSTRUCTION AND MANAGEMENT DRAWER */
+/* =========================================
+   CONSTRUCTION DRAWER
+   ========================================= */
 
 #side {
     position: absolute;
-    z-index: 20;
-    left: 12px;
-    bottom: 96px;
-    width: min(430px, calc(100% - 80px));
-    max-height: min(48dvh, 480px);
-    padding: 14px;
+    z-index: 25;
+    left: 15px;
+    bottom: 120px;
+    width: min(510px, calc(100% - 85px));
+    max-height: 52dvh;
     overflow-y: auto;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid white;
+    border-radius: 25px;
+    background: var(--ivory);
     box-shadow: var(--shadow);
+    scrollbar-width: thin;
 }
 
 .panel-title {
     position: sticky;
-    top: -14px;
-    z-index: 2;
-    padding: 8px 0;
-    background: var(--panel);
+    top: -18px;
+    z-index: 3;
+    background: var(--ivory);
+    padding: 12px 0;
 }
 
 .panel-title h2 {
-    font-size: 18px;
+    font-size: 21px;
+    color: var(--deep-rose);
 }
 
 #closePanel {
-    min-height: 34px;
-    padding: 5px 12px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 5px;
+    border-radius: 50%;
+    background: #F3D5DE;
+    border: none;
 }
 
 #side input,
 #side select {
-    background: #f3f6ee;
+    background: #F9EAE4;
     color: var(--text);
 }
 
@@ -329,222 +485,258 @@ a {
     color: var(--muted);
 }
 
-.catalogue {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-}
-
-.catalogue button {
-    min-width: 0;
-    min-height: 130px;
-    margin: 0 !important;
-    padding: 8px;
-    background: #f4f7ef;
-    border: 1px solid #dce6d3;
-    border-radius: 12px;
-}
-
-.catalogue button:hover,
-.catalogue button.selected {
-    background: #e2efd7;
-    border-color: #8ab974;
-}
-
-.catalogue strong {
-    font-size: 12px;
-    line-height: 1.3;
-}
-
-.catalogue img {
-    width: 100%;
-    height: 82px !important;
-    object-fit: contain;
-}
-
-.catalogue .muted {
-    font-size: 10px;
-}
-
 .build-tabs {
     display: flex;
     overflow-x: auto;
-    gap: 5px;
-    padding: 4px 0 8px;
+    gap: 7px;
+    padding: 5px 0 12px;
+    scrollbar-width: thin;
 }
 
 .build-tabs button {
     flex: none;
-    min-height: 34px;
-    padding: 7px 11px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 20px;
+    background: #F7E5DD;
     font-size: 12px;
 }
 
-/* CONSTRUCTION CONFIRMATION */
+.build-tabs button.selected {
+    color: white;
+    background: var(--rose);
+    outline: none;
+}
+
+.catalogue {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0,1fr));
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.catalogue button {
+    min-width: 0;
+    min-height: 155px;
+    margin: 0 !important;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(
+        160deg, #FDF0E7, #F6DFE3
+    );
+    border: 1px solid #EDD5D5;
+    border-radius: 18px;
+}
+
+.catalogue button:hover,
+.catalogue button.selected {
+    background: #F4D0DA;
+    border-color: var(--rose);
+}
+
+.catalogue img {
+    width: 100%;
+    height: 100px !important;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 3px #82465718);
+}
+
+.catalogue strong {
+    color: var(--deep-rose);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.catalogue .muted {
+    font-size: 11px;
+}
+
+/* =========================================
+   CONSTRUCTION CONTROLS
+   ========================================= */
 
 #plan {
     position: absolute;
     z-index: 40;
-    top: 140px;
-    left: 12px;
-    right: 12px;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
     width: max-content;
-    max-width: calc(100% - 24px);
-    padding: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 13px;
+    max-width: calc(100% - 85px);
+    padding: 13px;
+    border: 1px solid white;
+    border-radius: 20px;
+    background: var(--ivory);
     box-shadow: var(--shadow);
 }
 
 #planText {
-    font-size: 13px;
     flex-basis: 100%;
+    color: var(--deep-rose);
+    font-size: 14px;
 }
 
 #plan button {
-    min-height: 38px;
-    padding: 7px 12px;
+    min-height: 40px;
+    padding: 8px 14px;
     font-size: 12px;
 }
-
-/* STATUS MESSAGES */
-
-#notice {
-    position: absolute;
-    z-index: 31;
-    top: 105px;
-    left: 12px;
-    right: auto;
-    max-width: calc(100% - 24px);
-    min-height: 0;
-    margin: 0;
-    padding: 8px 13px;
-    background: var(--panel);
-    border-radius: 10px;
-    box-shadow: var(--shadow);
-    font-size: 12px;
-    pointer-events: none;
-}
-
-.bar {
-    background: #e4eadf;
-}
-
-.fill {
-    background: #78b45e;
-}
-
-/* KEEP MAP ACCESSIBLE DURING PLACEMENT */
 
 #game.placing #side {
     display: none !important;
 }
 
-#game.placing .camera {
-    bottom: 100px;
+#notice {
+    position: absolute;
+    z-index: 31;
+    top: 145px;
+    left: 15px;
+    max-width: calc(100% - 30px);
+    min-height: 0;
+    margin: 0;
+    padding: 9px 15px;
+    border-radius: 20px;
+    background: rgba(255,248,243,.94);
+    box-shadow: var(--shadow);
+    color: var(--deep-rose);
+    font-size: 12px;
+    pointer-events: none;
 }
 
-/* MOBILE AND SMALL SCREENS */
+.bar {
+    background: #EEDDE2;
+}
 
-@media (max-width: 800px) {
+.fill {
+    background: linear-gradient(
+        90deg, var(--pink), var(--rose)
+    );
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media(max-width:800px) {
 
     #menu {
-        padding: 14px;
-        margin: 0 auto;
+        padding: 15px;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
     }
 
     .topbar {
-        top: 6px;
-        left: 6px;
-        right: 6px;
-        padding: 7px;
+        top: 7px;
+        left: 7px;
+        right: 7px;
+        padding: 9px;
+        border-radius: 18px;
     }
 
     #gameName {
-        font-size: 14px;
-        flex-basis: 100%;
+        font-size: 17px;
     }
 
     .topbar button {
         font-size: 10px;
-        min-height: 28px;
-        padding: 5px 7px;
+        min-height: 30px;
+        padding: 5px 8px;
     }
 
     .stat {
-        padding: 5px 9px;
-        min-width: 65px;
+        min-width: 76px;
+        padding: 7px 10px;
     }
 
     .stat strong {
-        font-size: 13px;
-    }
-
-    #notice {
-        top: 132px;
-    }
-
-    #plan {
-        top: 172px;
+        font-size: 15px;
     }
 
     .toolbar {
-        bottom: 6px;
-        left: 6px;
-        right: 6px;
-        padding: 5px;
+        bottom: 8px;
+        padding: 7px;
+        gap: 4px;
+        border-radius: 20px;
     }
 
     .toolbar button {
-        min-width: 68px;
-        min-height: 54px;
+        min-width: 65px;
+        min-height: 62px;
+        font-size: 10px;
+    }
+
+    .nav-icon {
+        width: 36px;
+        height: 36px;
     }
 
     #side {
-        left: 6px;
-        bottom: 82px;
-        width: calc(100% - 65px);
-        max-height: 42dvh;
-        padding: 10px;
+        left: 8px;
+        bottom: 100px;
+        width: calc(100% - 72px);
+        max-height: 46dvh;
+        padding: 12px;
+    }
+
+    .panel-title {
+        top: -12px;
     }
 
     .catalogue {
         grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+            repeat(2,minmax(0,1fr));
     }
 
     .camera {
-        right: 6px;
-        bottom: 85px;
+        right: 8px;
+        bottom: 100px;
     }
 
-    #game.placing .camera {
-        bottom: 85px;
-    }
-
-}
-
-@media (max-height: 480px) {
-
-    #side {
-        max-height: 45dvh;
-    }
-
-    .topbar {
-        padding: 5px;
-    }
-
-    .stat {
-        padding: 3px 8px;
-    }
-
-    #notice {
-        top: 90px;
+    .camera button {
+        min-width: 44px;
+        min-height: 44px;
     }
 
     #plan {
-        top: 120px;
+        bottom: 100px;
     }
 
+    #notice {
+        top: 155px;
+        left: 8px;
+    }
+}
+
+@media(max-height:500px) {
+
+    #side {
+        max-height: 42dvh;
+    }
+
+    .topbar {
+        padding: 6px;
+    }
+
+    .stat {
+        padding: 4px 9px;
+    }
+
+    #notice {
+        top: 110px;
+    }
+
+    .toolbar button {
+        min-height: 52px;
+    }
+
+    .nav-icon {
+        width: 30px;
+        height: 30px;
+    }
 }
