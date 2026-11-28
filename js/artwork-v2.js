@@ -1,365 +1,877 @@
-
-/* Town Builder — individual V2 artwork */
+/* ==========================================
+   BUTTERCUP VALLEY
+   PHASE 14.4 — ARTWORK REGISTRY V2.1
+   ========================================== */
 
 (() => {
+
 'use strict';
 
-const base='./v2/';
-const previous=window.TownArtwork;
-const R=TownRenderer.prototype;
+const BASE = './v2/';
+const previous = window.TownArtwork;
+const R = TownRenderer.prototype;
 
-const oldBuilding=R.drawBuilding;
-const oldPreview=R.drawPreview;
-const oldSetWorld=R.setWorld;
+const oldBuilding = R.drawBuilding;
+const oldPreview = R.drawPreview;
+const oldSetWorld = R.setWorld;
 
-const files={};
-
-function register(folder,ids){
- for(const id of ids.split(' ')){
-  files[id]=folder+'/'+id+'.webp';
- }
-}
+const files = Object.create(null);
+const library = Object.create(null);
+const cache = new Map();
+const renderers = new Set();
 
 // ==========================================
-// ARTWORK REGISTRY
+// 01 — PERMANENT ARTWORK LIBRARY
 // ==========================================
 
-register(
- 'housing',
- 'econCottage econFamilyHome econApartments econManor'
-);
+function register(folder, names) {
 
-register(
- 'drafts/commercial',
- 'econCafe econGrocer industryBakery'
-);
+    library[folder] = Object.create(null);
 
-register(
- 'drafts/civic',
- 'econClinic econFire econPolice econSchool simLibrary simMuseum'
-);
+    for (const name of names.trim().split(/\s+/)) {
 
-register(
- 'drafts/farming',
- 'farmBarn greenhouse'
-);
+        const path = folder + '/' + name + '.webp';
 
-register(
- 'landscaping',
- 'land_oak land_pine land_cherry land_maple land_willow land_shrub land_tulip land_rockery land_wildflowers land_bench land_lamp land_fountain'
-);
+        library[folder][name] = path;
 
-const crops=new Set([
- 'wheat','corn','lavender','strawberry'
-]);
-
-const cache=new Map();
-const renderers=new Set();
-
-// ==========================================
-// LOAD INDIVIDUAL HIGH RESOLUTION IMAGES
-// ==========================================
-
-function load(path){
-
- if(cache.has(path))
-  return cache.get(path);
-
- const image=new Image();
-
- const entry={
-  image,
-  status:'loading',
-  listeners:[]
- };
-
- cache.set(path,entry);
-
- function finish(status){
-
-  entry.status=status;
-
-  for(const fn of entry.listeners.splice(0))
-   fn();
-
-  for(const r of renderers)
-   r.invalidate();
-
- }
-
- image.onload=()=>finish('ready');
-
- image.onerror=()=>{
-  console.warn('V2 artwork missing:',path);
-  finish('failed');
- };
-
- image.src=base+path;
-
- return entry;
-}
-
-function ready(path){
-
- if(!path)return null;
-
- const e=load(path);
-
- return e.status==='ready'
-  ?e.image:null;
-}
-
-// ==========================================
-// ARTWORK SCALE AND POSITIONING
-// ==========================================
-
-function draw(r,image,b,opacity=1){
-
- const ctx=r.ctx;
- const z=r.zoom;
-
- const centre=r.project(
-  b.x+b.width/2,
-  b.y+b.height/2
- );
-
- const foot=r.project(
-  b.x+b.width,
-  b.y+b.height
- );
-
- let width=(b.width+b.height)*26*z*.98;
-
- let heightLimit=Infinity;
-
- if(b.type.startsWith('land_')){
-
-  const d=TownLandscapeItems[
-   b.type.slice(5)
-  ];
-
-  width=(d.category==='Trees'?45:40)*z;
-
-  heightLimit=(
-   d.category==='Trees'?56:
-   d.id==='lamp'?42:35
-  )*z;
-
- }
-
- const scale=Math.min(
-  width/image.naturalWidth,
-  heightLimit/image.naturalHeight
- );
-
- const dw=image.naturalWidth*scale;
- const dh=image.naturalHeight*scale;
-
- ctx.save();
-
- ctx.globalAlpha=opacity;
-
- ctx.imageSmoothingEnabled=true;
- ctx.imageSmoothingQuality='high';
-
- ctx.drawImage(
-  image,
-  centre.x-dw/2,
-  foot.y-dh,
-  dw,dh
- );
-
- ctx.restore();
+    }
 
 }
 
+register('housing', `
+    econCottage econFamilyHome
+    econApartments econManor
+    alpineChalet brickTerrace
+    brickTownhouse mediterraneanVilla
+    modernApartment tudorHouse
+`);
+
+register('commercial', `
+    econGrocer econClothingShop
+    econFurnitureShop econBookshop
+    econElectronicsShop econCafe
+    econRestaurant econHotel
+    econMarket industryBakery
+    bistro boutiqueHotel petrolStation
+    pharmacy villagePub
+`);
+
+register('civic', `
+    councilOffice econClinic econFire
+    econPolice econSchool simLibrary simMuseum
+`);
+
+register('healthcare', `
+    econHospital
+`);
+
+register('education', `
+    econSchool simLibrary simUniversity
+`);
+
+register('recreation', `
+    simPark simPlayground
+`);
+
+register('utilities', `
+    solarPower waterTower sewageTreatment
+    landfill recyclingCentre powerSubstation
+    thermalPowerPlant
+`);
+
+register('farming', `
+    farmBarn farmLargeBarn farmSilo
+    farmWarehouse greenhouse
+    horseStable livestockEnclosure
+`);
+
+register('industry', `
+    brewery brickFactory chemicalPlant
+    chemicalWorks dairyFactory
+    manufacturingPlant metalWorks
+    mineEntrance sawmill textileMill
+    yarnFactory
+`);
+
+register('landscaping', `
+    boatJetty bridgePond flowerRockery
+    floweringHedgePink floweringHedgeYellow
+    gazebo gazeboPond hangingFlowerLamp
+    ironGate land_bench land_cherry
+    land_fountain land_hedge land_lamp
+    land_maple land_oak land_pine
+    land_rockery land_shrub land_stoneWall
+    land_tulip land_wildflowers
+    land_willow land_woodFence
+    leafyPlant lilyPond waterfallPond
+    whiteFence
+`);
+
+register('crops', `
+    wheat corn lavender strawberry
+    appleTree blossomTree grapeVines
+    oliveTree orangeTree sunflowers
+    tomatoes youngCrops youngVegetables
+`);
+
+register('transport', `
+    bicycleShelter busStop busTerminal
+    centralTrainStation grandRailStation
+    railPlatform tramStop undergroundEntrance
+`);
+
+register('railways', `
+    levelCrossing railBridge railEngineShed
+    railSemaphore railSignalBox
+    railStraightDetail railTunnel
+    railTunnelPortal railViaduct railWaterTank
+    trackCrossing trackCurve trackStraight
+`);
+
+register('aviation', `
+    aircraftHangar aircraftStand airportTerminal
+    helipad regionalAirport runway
+    runwayFull taxiwayJunction
+`);
+
+register('canals', `
+    canalBridge canalCrossing canalCurve
+    canalFootbridge canalJunction canalLock
+    canalLockLarge canalStraight
+`);
+
+register('waterfront', `
+    canalFreightWarehouse ferryTerminal
+    fishingHarbour waterfrontRestaurant
+`);
+
+register('roads', `
+    parkingArea roadCrossNew roadCrossroads
+    roadCurveNew roadRoundaboutNew
+    roadStraight roadStraightNew
+    roadTNew roundabout
+`);
+
+register('paths', `
+    boardwalk brickPathNew cobblePathNew
+    cobblestonePath creamPaving cycleLane
+    cyclePathNew gravelPathNew pavingPathNew
+    roughPathNew stonePathNew
+`);
+
+register('terrain', `
+    cliffTile flowerTile grassTile
+    ploughedTile rockTile sandTile
+    seaRockSmall seaRockTile shoreRockAlt
+    shoreRockLarge shoreRockTile shoreSandTile
+    snowTile soilTile
+`);
+
+register('terrain-prototypes', `
+    cobblestone grass pavingCream pavingStone
+    roadCrossroads roadCurve roadStraightA
+    roadStraightB roadTJunction shoreRockA
+    shoreRockB shoreSand soil water
+`);
+
+register('sports', `
+    aquaticCentre athleticsStadium
+    equestrianArena footballStadium
+    golfGreen skatePark sportsCourts tennisClub
+`);
+
+register('funfair', `
+    carousel chairSwing dodgems
+    fairgroundStall ferrisWheel helterSkelter
+    pirateShip rollerCoaster teacupRide
+`);
+
+register('tourism', `
+    cableCarStation campsite holidayCabins
+    holidayResort observationTower spa
+    thermalSpa visitorCentre visitorLodge
+`);
+
+register('culture', `
+    botanicalGarden cultureArtGallery
+    cultureNaturalHistoryMuseum
+    culturePerformingArts cultureScienceMuseum
+    observatory
+`);
+
+register('heritage', `
+    castle heritageClockTower
+    heritageGatehouse heritageGrandCastle
+    heritageStoneCircle windmill
+`);
+
+register('zoo', `
+    safariLodge zooAquariumGrand zooEntrance
+    zooPenguinHabitat zooRainforest zooSavanna
+`);
+
+register('military', `
+    militaryAirbase
+`);
+
+register('prisons', `
+    regionalPrison securePrison
+`);
+
+register('animals', `
+    badger chicken cow deer fox goat
+    hedgehog highlandCow horse pig rabbit sheep
+`);
+
+register('people', `
+    constructionWorker doctor elderlyResident
+    farmWorker farmer firefighter nurse
+    officeWorker parentWithPram policeOfficer
+    schoolboy schoolgirl seatedResident tourist
+`);
+
+register('vehicles', `
+    airportTug ambulance baggageCart
+    blueCar blueTractor bus cateringTruck
+    cityBus coach deliveryVan doubleDeckerBus
+    ecoTruck excavator fireEngine fishingBoat
+    forklift fuelTanker passengerTrain policeCar
+    recyclingTruck redCar redTractor sailboat
+    wasteTruck yellowDeliveryVan yellowTaxi
+`);
+
+register('goods', `
+    bottles bread bricks cheese crate
+    fabric flour flowers glass grapes jam
+    logs milk oliveOil paper produce
+    steel stone timber wheat wool
+`);
+
+register('icons', `
+    achievement build bulldoze close fullscreen
+    help housing industry landscape people
+    power recycling save settings shop
+    statistics transport trophy water
+`);
+
 // ==========================================
-// CONNECT TO EXISTING WORLD
+// 02 — BUILDING ID MAPPINGS
 // ==========================================
 
-R.setWorld=function(world){
+function map(id, folder, name = id) {
 
- renderers.add(this);
+    const path = library[folder]?.[name];
 
- oldSetWorld.call(this,world);
+    if (!path) {
+
+        console.warn(
+            'Invalid artwork mapping:',
+            id, folder, name
+        );
+
+        return;
+
+    }
+
+    files[id] = path;
+
+}
+
+function mapCategory(folder) {
+
+    for (const name of Object.keys(library[folder])) {
+
+        map(name, folder);
+
+    }
+
+}
+
+// Existing and future building artwork.
+
+[
+    'housing',
+    'commercial',
+    'civic',
+    'education',
+    'healthcare',
+    'recreation',
+    'utilities',
+    'farming',
+    'industry',
+    'landscaping',
+    'transport',
+    'aviation',
+    'waterfront',
+    'sports',
+    'funfair',
+    'tourism',
+    'culture',
+    'heritage',
+    'zoo',
+    'military',
+    'prisons'
+
+].forEach(mapCategory);
+
+// Existing engine IDs with different filenames.
+
+map('econCouncil', 'civic', 'councilOffice');
+
+map('econClinic', 'civic');
+map('econPolice', 'civic');
+map('econFire', 'civic');
+
+map('econSchool', 'education');
+map('simLibrary', 'education');
+map('simUniversity', 'education');
+
+map('simMuseum', 'civic');
+map('simHospital', 'healthcare', 'econHospital');
+
+map('econSolar', 'utilities', 'solarPower');
+map('econWater', 'utilities', 'waterTower');
+map('econSewage', 'utilities', 'sewageTreatment');
+map('econLandfill', 'utilities', 'landfill');
+
+map('industryDairy', 'industry', 'dairyFactory');
+map('industrySawmill', 'industry', 'sawmill');
+
+map('industryBakery', 'commercial');
+
+map('land_flowerBed', 'landscaping', 'land_tulip');
+
+// ==========================================
+// 03 — CROP ARTWORK
+// ==========================================
+
+const crops = {
+
+    wheat: 'wheat',
+    corn: 'corn',
+    lavender: 'lavender',
+    strawberry: 'strawberry',
+    sunflower: 'sunflowers',
+    apple: 'appleTree',
+    olive: 'oliveTree',
+    grape: 'grapeVines',
+    tomato: 'tomatoes',
+    orange: 'orangeTree'
 
 };
 
 // ==========================================
-// BUILDINGS AND LANDSCAPING
+// 04 — LAZY ARTWORK LOADER
 // ==========================================
 
-R.drawBuilding=function(b){
+function redraw() {
 
- const p=this.project(
-  b.x+b.width/2,
-  b.y+b.height/2
- );
+    for (const renderer of renderers) {
 
- if(!this.visible(p,220))return;
+        renderer.invalidate();
 
- let path=files[b.type];
+    }
 
- const field=this.world.farm.fields.get(b.id);
+}
 
- if(
-  field&&
-  b.type!=='greenhouse'&&
-  crops.has(field.crop)&&
-  this.world.farm.stage(b.id)==='Ready to harvest'
- ){
+function load(path) {
 
-  path='drafts/crops/'+field.crop+'.webp';
+    if (!path) return null;
 
- }
+    if (cache.has(path)) {
 
- const image=ready(path);
+        return cache.get(path);
 
- // Preserve old artwork if a new image
- // is unavailable or still loading.
+    }
 
- if(!image)
-  return oldBuilding.call(this,b);
+    const image = new Image();
 
- draw(this,image,b);
+    const entry = {
 
- if(this.selected===b.id){
+        image,
+        status: 'loading',
+        listeners: []
 
-  this.polygon(
-   this.footprint(
-    b.x,b.y,b.width,b.height
-   ),
-   null,
-   '#fff3ac',
-   2
-  );
+    };
 
- }
+    cache.set(path, entry);
 
-};
+    function finish(status) {
 
-// ==========================================
-// CONSTRUCTION PREVIEWS
-// ==========================================
+        entry.status = status;
 
-R.drawPreview=function(){
+        for (const callback of entry.listeners.splice(0)) {
 
- const p=this.world.construction.pending;
+            try {
 
- const f=p&&
-  p.action!=='remove'&&
-  this.world.construction.footprint();
+                callback();
 
- const image=f&&
-  f.x!==null&&
-  f.y!==null&&
-  ready(files[p.type]);
+            } catch (error) {
 
- if(!image||!this.preview?.cells)
-  return oldPreview.call(this);
+                console.warn(error);
 
- for(const cell of this.preview.cells){
+            }
 
-  const c=typeof cell==='number'
-   ?{
-    x:cell%this.world.town.width,
-    y:Math.floor(
-     cell/this.world.town.width
-    )
-   }
-   :cell;
+        }
 
-  this.polygon(
-   this.footprint(c.x,c.y),
-   this.preview.ok
-    ?'rgba(216,255,156,.42)'
-    :'rgba(255,91,80,.45)',
-   this.preview.ok
-    ?'#e4ffb1'
-    :'#ff7b70',
-   2
-  );
+        redraw();
 
- }
+    }
 
- draw(
-  this,
-  image,
-  {...f,type:p.type},
-  this.preview.ok?.75:.35
- );
+    image.onload = () => finish('ready');
 
-};
+    image.onerror = () => {
 
-// ==========================================
-// CONSTRUCTION MENU PICTURES
-// ==========================================
+        console.warn('V2 artwork unavailable:', path);
 
-function thumbnail(type){
+        finish('failed');
 
- const path=files[type];
+    };
 
- if(!path)
-  return previous.thumbnail(type);
+    image.src = BASE + path;
 
- const entry=load(path);
+    return entry;
 
- const box=document.createElement('div');
+}
 
- box.style.width='100%';
+function ready(path) {
 
- function paint(){
+    const entry = load(path);
 
-  if(entry.status!=='ready')return;
+    return entry?.status === 'ready'
+        ? entry.image
+        : null;
 
-  const img=document.createElement('img');
+}
 
-  img.src=entry.image.src;
+function getImage(folder, name) {
 
-  img.alt=TownDescribeBuilding(type).name;
-
-  img.style.cssText=
-   'width:100%;height:78px;'+
-   'object-fit:contain;display:block';
-
-  box.replaceChildren(img);
-
- }
-
- box.appendChild(
-  previous.thumbnail(type)
- );
-
- if(entry.status==='ready')
-  paint();
-
- else if(entry.status==='loading')
-  entry.listeners.push(paint);
-
- return box;
+    return ready(library[folder]?.[name]);
 
 }
 
 // ==========================================
-// PUBLIC ARTWORK INTERFACE
+// 05 — ARTWORK POSITION AND SCALE
 // ==========================================
 
-window.TownArtwork=Object.freeze({
+function drawSprite(renderer, image, building, opacity = 1) {
 
- ...previous,
+    const ctx = renderer.ctx;
+    const zoom = renderer.zoom;
 
- version:'2.0.0',
+    const w = Math.max(1, building.width || 1);
+    const h = Math.max(1, building.height || 1);
 
- individualFiles:Object.freeze(files),
+    const centre = renderer.project(
 
- thumbnail
+        building.x + w / 2,
+        building.y + h / 2
+
+    );
+
+    const foot = renderer.project(
+
+        building.x + w,
+        building.y + h
+
+    );
+
+    let targetWidth = (w + h) * 26 * zoom * 0.98;
+
+    let heightLimit = Infinity;
+
+    if (building.type.startsWith('land_')) {
+
+        const item = TownLandscapeItems[
+            building.type.slice(5)
+        ];
+
+        if (item) {
+
+            const tree = item.category === 'Trees';
+
+            targetWidth = (tree ? 45 : 40) * zoom;
+
+            heightLimit = (
+
+                tree ? 56 :
+                item.id === 'lamp' ? 42 : 35
+
+            ) * zoom;
+
+        }
+
+    }
+
+    const scale = Math.min(
+
+        targetWidth / image.naturalWidth,
+        heightLimit / image.naturalHeight
+
+    );
+
+    const dw = image.naturalWidth * scale;
+    const dh = image.naturalHeight * scale;
+
+    ctx.save();
+
+    ctx.globalAlpha = opacity;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.drawImage(
+
+        image,
+        centre.x - dw / 2,
+        foot.y - dh,
+        dw,
+        dh
+
+    );
+
+    ctx.restore();
+
+}
+
+// ==========================================
+// 06 — WORLD CONNECTION
+// ==========================================
+
+R.setWorld = function (world) {
+
+    renderers.add(this);
+
+    return oldSetWorld.call(this, world);
+
+};
+
+// ==========================================
+// 07 — BUILDING RENDERER
+// ==========================================
+
+R.drawBuilding = function (building) {
+
+    const centre = this.project(
+
+        building.x + building.width / 2,
+        building.y + building.height / 2
+
+    );
+
+    const margin = Math.max(
+
+        220,
+        (building.width + building.height)
+        * 52 * this.zoom
+
+    );
+
+    if (!this.visible(centre, margin)) return;
+
+    let path = files[building.type];
+
+    // Keep connected fences using their
+    // existing network renderer.
+
+    if (building.type.startsWith('land_')) {
+
+        const item = TownLandscapeItems[
+            building.type.slice(5)
+        ];
+
+        if (item?.fence) {
+
+            return oldBuilding.call(this, building);
+
+        }
+
+    }
+
+    const farm = this.world?.farm;
+
+    const field = farm?.fields?.get(building.id);
+
+    if (field && building.type !== 'greenhouse') {
+
+        if (farm.stage(building.id) !== 'Ready to harvest') {
+
+            return oldBuilding.call(this, building);
+
+        }
+
+        path = library.crops[crops[field.crop]];
+
+    }
+
+    const image = ready(path);
+
+    if (!image) {
+
+        return oldBuilding.call(this, building);
+
+    }
+
+    drawSprite(this, image, building);
+
+    if (this.selected === building.id) {
+
+        this.polygon(
+
+            this.footprint(
+
+                building.x,
+                building.y,
+                building.width,
+                building.height
+
+            ),
+
+            null,
+            '#fff3ac',
+            2
+
+        );
+
+    }
+
+};
+
+// ==========================================
+// 08 — CONSTRUCTION PREVIEWS
+// ==========================================
+
+R.drawPreview = function () {
+
+    const pending = this.world?.construction?.pending;
+
+    if (!pending || pending.action === 'remove') {
+
+        return oldPreview.call(this);
+
+    }
+
+    const footprint = this.world.construction.footprint();
+
+    if (
+
+        !footprint ||
+        footprint.x == null ||
+        footprint.y == null ||
+        !this.preview?.cells
+
+    ) {
+
+        return oldPreview.call(this);
+
+    }
+
+    const image = ready(files[pending.type]);
+
+    if (!image) {
+
+        return oldPreview.call(this);
+
+    }
+
+    for (const cell of this.preview.cells) {
+
+        const point = typeof cell === 'number'
+
+            ? {
+
+                x: cell % this.world.town.width,
+
+                y: Math.floor(
+                    cell / this.world.town.width
+                )
+
+            }
+
+            : cell;
+
+        this.polygon(
+
+            this.footprint(point.x, point.y),
+
+            this.preview.ok
+                ? 'rgba(216,255,156,.42)'
+                : 'rgba(255,91,80,.45)',
+
+            this.preview.ok
+                ? '#e4ffb1'
+                : '#ff7b70',
+
+            2
+
+        );
+
+    }
+
+    drawSprite(
+
+        this,
+        image,
+
+        {
+
+            ...footprint,
+            type: pending.type
+
+        },
+
+        this.preview.ok ? 0.75 : 0.35
+
+    );
+
+};
+
+// ==========================================
+// 09 — CONSTRUCTION THUMBNAILS
+// ==========================================
+
+function thumbnail(type) {
+
+    const path = files[type];
+
+    if (!path) {
+
+        return previous.thumbnail(type);
+
+    }
+
+    const box = document.createElement('div');
+
+    box.style.width = '100%';
+
+    const entry = load(path);
+
+    function paint() {
+
+        if (entry.status !== 'ready') return;
+
+        const image = document.createElement('img');
+
+        image.src = entry.image.src;
+
+        image.alt = TownDescribeBuilding(type).name;
+
+        image.style.cssText =
+
+            'width:100%;' +
+            'height:78px;' +
+            'object-fit:contain;' +
+            'display:block;';
+
+        box.replaceChildren(image);
+
+    }
+
+    if (entry.status === 'ready') {
+
+        paint();
+
+    } else {
+
+        box.appendChild(previous.thumbnail(type));
+
+        if (entry.status === 'loading') {
+
+            entry.listeners.push(paint);
+
+        }
+
+    }
+
+    return box;
+
+}
+
+// ==========================================
+// 10 — ARTWORK DIAGNOSTICS
+// ==========================================
+
+function audit() {
+
+    const categories = {};
+
+    for (const [folder, entries] of Object.entries(library)) {
+
+        categories[folder] = Object.keys(entries).length;
+
+    }
+
+    const entries = [...cache.entries()];
+
+    return {
+
+        version: '2.1.0',
+
+        registeredFiles: Object.values(categories)
+            .reduce((a, b) => a + b, 0),
+
+        mappedBuildings: Object.keys(files).length,
+
+        categories,
+
+        loaded: entries.filter(
+            ([path, e]) => e.status === 'ready'
+        ).length,
+
+        loading: entries.filter(
+            ([path, e]) => e.status === 'loading'
+        ).length,
+
+        failed: entries.filter(
+            ([path, e]) => e.status === 'failed'
+        ).map(([path]) => path)
+
+    };
+
+}
+
+// ==========================================
+// 11 — PUBLIC ARTWORK INTERFACE
+// ==========================================
+
+for (const folder of Object.keys(library)) {
+
+    Object.freeze(library[folder]);
+
+}
+
+window.TownArtwork = Object.freeze({
+
+    ...previous,
+
+    version: '2.1.0',
+
+    library: Object.freeze(library),
+
+    individualFiles: Object.freeze(files),
+
+    thumbnail,
+
+    getImage,
+
+    resolve(folder, name) {
+
+        const path = library[folder]?.[name];
+
+        return path ? BASE + path : null;
+
+    },
+
+    audit
 
 });
 
 console.info(
- 'V2 artwork ready:',
- Object.keys(files).length,
- 'individual building and landscape mappings'
+
+    'Buttercup Valley — V2.1 artwork registry ready',
+
+    audit()
+
 );
 
 })();
