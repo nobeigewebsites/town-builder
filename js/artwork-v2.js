@@ -1,6 +1,6 @@
 /* ==========================================
-   BUTTERCUP VALLEY
-   PHASE 14.4 — ARTWORK REGISTRY V2.1
+   EVERHAVEN
+   PHASE 15.2 — ARTWORK ENGINE V3
    ========================================== */
 
 (() => {
@@ -8,21 +8,25 @@
 'use strict';
 
 const BASE = './v2/';
-const previous = window.TownArtwork;
 const R = TownRenderer.prototype;
+
+const previous = window.TownArtwork;
 
 const oldBuilding = R.drawBuilding;
 const oldPreview = R.drawPreview;
 const oldSetWorld = R.setWorld;
+const oldWildlife = R.drawWildlife;
 
-const files = Object.create(null);
 const library = Object.create(null);
+const files = Object.create(null);
+
 const cache = new Map();
 const renderers = new Set();
+const missing = new Set();
 
-// ==========================================
-// 01 — PERMANENT ARTWORK LIBRARY
-// ==========================================
+/* ==========================================
+   01 — VERIFIED ARTWORK LIBRARY
+   ========================================== */
 
 function register(folder, names) {
 
@@ -30,9 +34,8 @@ function register(folder, names) {
 
     for (const name of names.trim().split(/\s+/)) {
 
-        const path = folder + '/' + name + '.webp';
-
-        library[folder][name] = path;
+        library[folder][name] =
+            folder + '/' + name + '.webp';
 
     }
 
@@ -254,54 +257,34 @@ register('icons', `
     statistics transport trophy water
 `);
 
-// ==========================================
-// 02 — BUILDING ID MAPPINGS
-// ==========================================
+/* ==========================================
+   02 — BUILDING MAPPINGS
+   ========================================== */
 
 function map(id, folder, name = id) {
 
     const path = library[folder]?.[name];
 
-    if (!path) {
-
-        console.warn(
-            'Invalid artwork mapping:',
-            id, folder, name
-        );
-
-        return;
-
-    }
-
-    files[id] = path;
+    if (path) files[id] = path;
 
 }
 
-function mapCategory(folder) {
+const buildingFolders = [
 
-    for (const name of Object.keys(library[folder])) {
-
-        map(name, folder);
-
-    }
-
-}
-
-// Existing and future building artwork.
-
-[
     'housing',
     'commercial',
     'civic',
-    'education',
     'healthcare',
+    'education',
     'recreation',
     'utilities',
     'farming',
     'industry',
     'landscaping',
     'transport',
+    'railways',
     'aviation',
+    'canals',
     'waterfront',
     'sports',
     'funfair',
@@ -312,57 +295,161 @@ function mapCategory(folder) {
     'military',
     'prisons'
 
-].forEach(mapCategory);
+];
 
-// Existing engine IDs with different filenames.
+for (const folder of buildingFolders) {
 
-map('econCouncil', 'civic', 'councilOffice');
+    for (const name of Object.keys(library[folder])) {
 
-map('econClinic', 'civic');
-map('econPolice', 'civic');
-map('econFire', 'civic');
+        map(name, folder);
 
-map('econSchool', 'education');
-map('simLibrary', 'education');
-map('simUniversity', 'education');
+    }
 
-map('simMuseum', 'civic');
-map('simHospital', 'healthcare', 'econHospital');
+}
 
-map('econSolar', 'utilities', 'solarPower');
-map('econWater', 'utilities', 'waterTower');
-map('econSewage', 'utilities', 'sewageTreatment');
-map('econLandfill', 'utilities', 'landfill');
+/* Existing engine aliases */
 
-map('industryDairy', 'industry', 'dairyFactory');
-map('industrySawmill', 'industry', 'sawmill');
+map('econCouncil','civic','councilOffice');
 
-map('industryBakery', 'commercial');
+map('econClinic','civic');
+map('econPolice','civic');
+map('econFire','civic');
 
-map('land_flowerBed', 'landscaping', 'land_tulip');
+map('econSchool','education');
+map('simLibrary','education');
+map('simUniversity','education');
+map('simMuseum','civic');
 
-// ==========================================
-// 03 — CROP ARTWORK
-// ==========================================
+map('simHospital','healthcare','econHospital');
+
+map('econSolar','utilities','solarPower');
+map('econWater','utilities','waterTower');
+map('econSewage','utilities','sewageTreatment');
+map('econLandfill','utilities','landfill');
+
+map('grainSilo','farming','farmSilo');
+map('animalPen','farming','livestockEnclosure');
+
+map('industryDairy','industry','dairyFactory');
+map('industrySawmill','industry','sawmill');
+map('industryMill','industry','manufacturingPlant');
+map('industryBakery','commercial');
+
+/* Landscaping aliases */
+
+map('land_flowerBed','landscaping','land_tulip');
+map('land_formalBed','landscaping','flowerRockery');
+map('land_rose','landscaping','floweringHedgePink');
+
+map('land_oliveTree','crops','oliveTree');
+map('land_lavenderBed','crops','lavender');
+map('land_sunflowerBed','crops','sunflowers');
+
+map('land_pergola','landscaping','gazebo');
+map('land_planter','landscaping','leafyPlant');
+map('land_farmGate','landscaping','ironGate');
+
+/* Temporary visual substitutes */
+
+map('land_birch','landscaping','land_maple');
+map('land_bamboo','landscaping','leafyPlant');
+map('land_climber','landscaping','leafyPlant');
+map('land_birdbath','landscaping','land_fountain');
+map('land_trellis','landscaping','floweringHedgePink');
+
+/* ==========================================
+   03 — CROP ARTWORK
+   ========================================== */
 
 const crops = {
 
-    wheat: 'wheat',
-    corn: 'corn',
-    lavender: 'lavender',
-    strawberry: 'strawberry',
-    sunflower: 'sunflowers',
-    apple: 'appleTree',
-    olive: 'oliveTree',
-    grape: 'grapeVines',
-    tomato: 'tomatoes',
-    orange: 'orangeTree'
+    wheat:'wheat',
+    corn:'corn',
+    lavender:'lavender',
+    strawberry:'strawberry',
+    sunflower:'sunflowers',
+    apple:'appleTree',
+    olive:'oliveTree',
+    grape:'grapeVines',
+    tomato:'tomatoes',
+    orange:'orangeTree'
 
 };
 
-// ==========================================
-// 04 — LAZY ARTWORK LOADER
-// ==========================================
+/* ==========================================
+   04 — TRANSPARENT SPRITE TRIMMING
+   ========================================== */
+
+function trim(image) {
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+
+    const ctx = canvas.getContext('2d', {
+
+        willReadFrequently:true
+
+    });
+
+    ctx.drawImage(image,0,0);
+
+    const data = ctx.getImageData(
+
+        0,0,canvas.width,canvas.height
+
+    ).data;
+
+    let left = canvas.width;
+    let top = canvas.height;
+    let right = -1;
+    let bottom = -1;
+
+    for (let y=0;y<canvas.height;y++) {
+
+        for (let x=0;x<canvas.width;x++) {
+
+            const i = (y*canvas.width+x)*4;
+
+            if (data[i+3]<24) continue;
+
+            left = Math.min(left,x);
+            top = Math.min(top,y);
+
+            right = Math.max(right,x);
+            bottom = Math.max(bottom,y);
+
+        }
+
+    }
+
+    if (right<left) {
+
+        return {
+
+            x:0,y:0,
+            w:canvas.width,
+            h:canvas.height
+
+        };
+
+    }
+
+    return {
+
+        x:left,
+        y:top,
+        w:right-left+1,
+        h:bottom-top+1
+
+    };
+
+}
+
+/* ==========================================
+   05 — LAZY LOADING
+   ========================================== */
 
 function redraw() {
 
@@ -389,22 +476,23 @@ function load(path) {
     const entry = {
 
         image,
-        status: 'loading',
-        listeners: []
+        status:'loading',
+        bounds:null,
+        listeners:[]
 
     };
 
-    cache.set(path, entry);
+    cache.set(path,entry);
 
     function finish(status) {
 
         entry.status = status;
 
-        for (const callback of entry.listeners.splice(0)) {
+        for (const fn of entry.listeners.splice(0)) {
 
             try {
 
-                callback();
+                fn();
 
             } catch (error) {
 
@@ -418,17 +506,33 @@ function load(path) {
 
     }
 
-    image.onload = () => finish('ready');
+    image.onload = () => {
+
+        try {
+
+            entry.bounds = trim(image);
+
+            finish('ready');
+
+        } catch (error) {
+
+            console.warn(error);
+
+            finish('failed');
+
+        }
+
+    };
 
     image.onerror = () => {
 
-        console.warn('V2 artwork unavailable:', path);
+        console.warn('Missing Everhaven sprite:',path);
 
         finish('failed');
 
     };
 
-    image.src = BASE + path;
+    image.src = BASE+path;
 
     return entry;
 
@@ -438,66 +542,62 @@ function ready(path) {
 
     const entry = load(path);
 
-    return entry?.status === 'ready'
-        ? entry.image
+    return entry?.status==='ready'
+
+        ? entry
+
         : null;
 
 }
 
-function getImage(folder, name) {
+/* ==========================================
+   06 — SPRITE POSITION AND SCALE
+   ========================================== */
 
-    return ready(library[folder]?.[name]);
-
-}
-
-// ==========================================
-// 05 — ARTWORK POSITION AND SCALE
-// ==========================================
-
-function drawSprite(renderer, image, building, opacity = 1) {
+function drawSprite(renderer,entry,b,opacity=1) {
 
     const ctx = renderer.ctx;
-    const zoom = renderer.zoom;
 
-    const w = Math.max(1, building.width || 1);
-    const h = Math.max(1, building.height || 1);
+    const z = renderer.zoom;
+
+    const w = Math.max(1,b.width||1);
+    const h = Math.max(1,b.height||1);
 
     const centre = renderer.project(
 
-        building.x + w / 2,
-        building.y + h / 2
+        b.x+w/2,
+        b.y+h/2
 
     );
 
     const foot = renderer.project(
 
-        building.x + w,
-        building.y + h
+        b.x+w,
+        b.y+h
 
     );
 
-    let targetWidth = (w + h) * 26 * zoom * 0.98;
+    const bounds = entry.bounds;
+
+    let width = (w+h)*26*z*.98;
 
     let heightLimit = Infinity;
 
-    if (building.type.startsWith('land_')) {
+    if (b.type?.startsWith('land_')) {
 
         const item = TownLandscapeItems[
-            building.type.slice(5)
+
+            b.type.slice(5)
+
         ];
 
         if (item) {
 
-            const tree = item.category === 'Trees';
+            const tree = item.category==='Trees';
 
-            targetWidth = (tree ? 45 : 40) * zoom;
+            width = (tree?48:44)*z;
 
-            heightLimit = (
-
-                tree ? 56 :
-                item.id === 'lamp' ? 42 : 35
-
-            ) * zoom;
+            heightLimit = (tree?75:50)*z;
 
         }
 
@@ -505,13 +605,13 @@ function drawSprite(renderer, image, building, opacity = 1) {
 
     const scale = Math.min(
 
-        targetWidth / image.naturalWidth,
-        heightLimit / image.naturalHeight
+        width/bounds.w,
+        heightLimit/bounds.h
 
     );
 
-    const dw = image.naturalWidth * scale;
-    const dh = image.naturalHeight * scale;
+    const dw = bounds.w*scale;
+    const dh = bounds.h*scale;
 
     ctx.save();
 
@@ -522,11 +622,17 @@ function drawSprite(renderer, image, building, opacity = 1) {
 
     ctx.drawImage(
 
-        image,
-        centre.x - dw / 2,
-        foot.y - dh,
-        dw,
-        dh
+        entry.image,
+
+        bounds.x,
+        bounds.y,
+        bounds.w,
+        bounds.h,
+
+        centre.x-dw/2,
+        foot.y-dh,
+
+        dw,dh
 
     );
 
@@ -534,102 +640,322 @@ function drawSprite(renderer, image, building, opacity = 1) {
 
 }
 
-// ==========================================
-// 06 — WORLD CONNECTION
-// ==========================================
+function highlight(renderer,b) {
 
-R.setWorld = function (world) {
+    if (renderer.selected!==b.id) return;
+
+    renderer.polygon(
+
+        renderer.footprint(
+
+            b.x,b.y,b.width,b.height
+
+        ),
+
+        'rgba(233,166,183,.15)',
+
+        '#F7D5C5',
+
+        2
+
+    );
+
+}
+
+/* ==========================================
+   07 — MISSING ARTWORK INDICATOR
+   ========================================== */
+
+function unavailable(renderer,b,loading=false) {
+
+    const base = renderer.footprint(
+
+        b.x,b.y,b.width,b.height
+
+    );
+
+    renderer.polygon(
+
+        base,
+
+        loading
+
+            ? 'rgba(255,248,243,.35)'
+
+            : 'rgba(233,166,183,.25)',
+
+        loading?'#FFF8F3':'#C9788C',
+
+        1
+
+    );
+
+    if (!loading && !missing.has(b.type)) {
+
+        missing.add(b.type);
+
+        console.warn(
+
+            'Artwork mapping required:',b.type
+
+        );
+
+    }
+
+}
+
+/* ==========================================
+   08 — WORLD CONNECTION
+   ========================================== */
+
+R.setWorld = function(world) {
 
     renderers.add(this);
 
-    return oldSetWorld.call(this, world);
+    return oldSetWorld.call(this,world);
 
 };
 
-// ==========================================
-// 07 — BUILDING RENDERER
-// ==========================================
+/* ==========================================
+   09 — BUILDING RENDERER
+   ========================================== */
 
-R.drawBuilding = function (building) {
+R.drawBuilding = function(b) {
 
     const centre = this.project(
 
-        building.x + building.width / 2,
-        building.y + building.height / 2
+        b.x+b.width/2,
+        b.y+b.height/2
 
     );
 
     const margin = Math.max(
 
         220,
-        (building.width + building.height)
-        * 52 * this.zoom
+
+        (b.width+b.height)*52*this.zoom
 
     );
 
-    if (!this.visible(centre, margin)) return;
+    if (!this.visible(centre,margin)) return;
 
-    let path = files[building.type];
+    let path = files[b.type];
 
-    // Keep connected fences using their
-    // existing network renderer.
+    /* Connected fences retain their geometry */
 
-    if (building.type.startsWith('land_')) {
+    if (b.type.startsWith('land_')) {
 
         const item = TownLandscapeItems[
-            building.type.slice(5)
+
+            b.type.slice(5)
+
         ];
 
         if (item?.fence) {
 
-            return oldBuilding.call(this, building);
+            return oldBuilding.call(this,b);
 
         }
 
     }
+
+    /* Farm growth */
 
     const farm = this.world?.farm;
 
-    const field = farm?.fields?.get(building.id);
+    const field = farm?.fields?.get(b.id);
 
-    if (field && building.type !== 'greenhouse') {
+    if (field && b.type!=='greenhouse') {
 
-        if (farm.stage(building.id) !== 'Ready to harvest') {
+        if (!field.crop) {
 
-            return oldBuilding.call(this, building);
+            this.polygon(
+
+                this.footprint(
+
+                    b.x,b.y,b.width,b.height
+
+                ),
+
+                '#AE8B60',
+
+                '#92734E',
+
+                .6
+
+            );
+
+            highlight(this,b);
+
+            return;
 
         }
 
-        path = library.crops[crops[field.crop]];
+        const mature =
+
+            farm.stage(b.id)==='Ready to harvest';
+
+        const cropName = mature
+
+            ? crops[field.crop]||'youngVegetables'
+
+            : 'youngCrops';
+
+        path = library.crops[cropName];
 
     }
 
-    const image = ready(path);
+    const entry = ready(path);
 
-    if (!image) {
+    if (!entry) {
 
-        return oldBuilding.call(this, building);
+        unavailable(
+
+            this,b,
+
+            cache.get(path)?.status==='loading'
+
+        );
+
+        highlight(this,b);
+
+        return;
 
     }
 
-    drawSprite(this, image, building);
+    drawSprite(this,entry,b);
 
-    if (this.selected === building.id) {
+    highlight(this,b);
 
-        this.polygon(
+    /* Livestock inside farm enclosures */
 
-            this.footprint(
+    const pen = farm?.pens?.get(b.id);
 
-                building.x,
-                building.y,
-                building.width,
-                building.height
+    if (pen?.animal) {
 
-            ),
+        const animal = ready(
 
-            null,
-            '#fff3ac',
-            2
+            library.animals[pen.animal]
+
+        );
+
+        if (animal) {
+
+            const count = Math.min(
+
+                pen.count,b.width*b.height
+
+            );
+
+            for (let i=0;i<count;i++) {
+
+                drawAnimal(
+
+                    this,animal,
+
+                    b.x+i%b.width+.5,
+
+                    b.y+Math.floor(i/b.width)+.5
+
+                );
+
+            }
+
+        }
+
+    }
+
+};
+
+/* ==========================================
+   10 — ANIMALS AND WILDLIFE
+   ========================================== */
+
+function drawAnimal(renderer,entry,x,y) {
+
+    const p = renderer.project(x,y);
+
+    const bounds = entry.bounds;
+
+    const width = 22*renderer.zoom;
+
+    const height = width*bounds.h/bounds.w;
+
+    renderer.ctx.drawImage(
+
+        entry.image,
+
+        bounds.x,bounds.y,
+
+        bounds.w,bounds.h,
+
+        p.x-width/2,
+
+        p.y-height,
+
+        width,height
+
+    );
+
+}
+
+R.drawWildlife = function() {
+
+    const landscaping = this.world.landscaping;
+
+    if (this.habitatOutlines) {
+
+        this.ctx.save();
+
+        this.ctx.setLineDash([5,4]);
+
+        for (const h of landscaping.habitats.values()) {
+
+            this.polygon(
+
+                this.footprint(
+
+                    h.x,h.y,h.width,h.height
+
+                ),
+
+                'rgba(247,213,197,.12)',
+
+                '#FFF8F3',
+
+                1.5
+
+            );
+
+        }
+
+        this.ctx.restore();
+
+    }
+
+    const aliases = {
+
+        blackHorse:'horse',
+        greyHorse:'horse',
+        foal:'horse'
+
+    };
+
+    for (const animal of landscaping.animals.values()) {
+
+        const name = aliases[animal.type]||animal.type;
+
+        const entry = ready(library.animals[name]);
+
+        if (!entry) continue;
+
+        drawAnimal(
+
+            this,entry,
+
+            animal.x+.5,
+
+            animal.y+.5
 
         );
 
@@ -637,53 +963,28 @@ R.drawBuilding = function (building) {
 
 };
 
-// ==========================================
-// 08 — CONSTRUCTION PREVIEWS
-// ==========================================
+/* ==========================================
+   11 — CONSTRUCTION PREVIEWS
+   ========================================== */
 
-R.drawPreview = function () {
+R.drawPreview = function() {
 
     const pending = this.world?.construction?.pending;
 
-    if (!pending || pending.action === 'remove') {
-
-        return oldPreview.call(this);
-
-    }
-
-    const footprint = this.world.construction.footprint();
-
-    if (
-
-        !footprint ||
-        footprint.x == null ||
-        footprint.y == null ||
-        !this.preview?.cells
-
-    ) {
-
-        return oldPreview.call(this);
-
-    }
-
-    const image = ready(files[pending.type]);
-
-    if (!image) {
-
-        return oldPreview.call(this);
-
-    }
+    if (!this.preview?.cells) return;
 
     for (const cell of this.preview.cells) {
 
-        const point = typeof cell === 'number'
+        const p = typeof cell==='number'
 
             ? {
 
-                x: cell % this.world.town.width,
+                x:cell%this.world.town.width,
 
-                y: Math.floor(
-                    cell / this.world.town.width
+                y:Math.floor(
+
+                    cell/this.world.town.width
+
                 )
 
             }
@@ -692,15 +993,19 @@ R.drawPreview = function () {
 
         this.polygon(
 
-            this.footprint(point.x, point.y),
+            this.footprint(p.x,p.y),
 
             this.preview.ok
-                ? 'rgba(216,255,156,.42)'
-                : 'rgba(255,91,80,.45)',
+
+                ? 'rgba(145,180,151,.38)'
+
+                : 'rgba(222,100,120,.38)',
 
             this.preview.ok
-                ? '#e4ffb1'
-                : '#ff7b70',
+
+                ? '#DDF3CF'
+
+                : '#E97891',
 
             2
 
@@ -708,78 +1013,153 @@ R.drawPreview = function () {
 
     }
 
+    if (!pending||pending.action==='remove') return;
+
+    const footprint = this.world.construction.footprint();
+
+    if (
+
+        !footprint||
+
+        footprint.x==null||
+
+        footprint.y==null
+
+    ) return;
+
+    const entry = ready(files[pending.type]);
+
+    if (!entry) return;
+
     drawSprite(
 
-        this,
-        image,
+        this,entry,
 
         {
 
             ...footprint,
-            type: pending.type
+
+            type:pending.type
 
         },
 
-        this.preview.ok ? 0.75 : 0.35
+        this.preview.ok?.8:.35
 
     );
 
 };
 
-// ==========================================
-// 09 — CONSTRUCTION THUMBNAILS
-// ==========================================
+/* ==========================================
+   12 — CATALOGUE THUMBNAILS
+   ========================================== */
 
 function thumbnail(type) {
 
-    const path = files[type];
-
-    if (!path) {
-
-        return previous.thumbnail(type);
-
-    }
-
     const box = document.createElement('div');
 
-    box.style.width = '100%';
+    box.style.cssText =
+
+        'width:100%;'+
+
+        'min-height:100px;'+
+
+        'display:grid;'+
+
+        'place-items:center;';
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = 300;
+    canvas.height = 200;
+
+    canvas.style.cssText =
+
+        'width:100%;'+
+
+        'height:100px;'+
+
+        'object-fit:contain;';
+
+    const ctx = canvas.getContext('2d');
+
+    box.appendChild(canvas);
+
+    let path = files[type];
+
+    if (type==='farmField'||type==='largeField') {
+
+        path = library.crops.youngCrops;
+
+    }
 
     const entry = load(path);
 
     function paint() {
 
-        if (entry.status !== 'ready') return;
+        ctx.clearRect(0,0,300,200);
 
-        const image = document.createElement('img');
+        if (entry?.status!=='ready') {
 
-        image.src = entry.image.src;
+            ctx.fillStyle = '#987783';
 
-        image.alt = TownDescribeBuilding(type).name;
+            ctx.font = '16px sans-serif';
 
-        image.style.cssText =
+            ctx.textAlign = 'center';
 
-            'width:100%;' +
-            'height:78px;' +
-            'object-fit:contain;' +
-            'display:block;';
+            ctx.fillText(
 
-        box.replaceChildren(image);
+                entry?.status==='loading'
+
+                    ? 'Loading artwork'
+
+                    : 'Artwork pending',
+
+                150,100
+
+            );
+
+            return;
+
+        }
+
+        const b = entry.bounds;
+
+        const scale = Math.min(
+
+            285/b.w,
+
+            190/b.h
+
+        );
+
+        const w = b.w*scale;
+        const h = b.h*scale;
+
+        ctx.imageSmoothingEnabled = true;
+
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.drawImage(
+
+            entry.image,
+
+            b.x,b.y,b.w,b.h,
+
+            (300-w)/2,
+
+            (200-h)/2,
+
+            w,h
+
+        );
 
     }
 
-    if (entry.status === 'ready') {
+    paint();
 
-        paint();
+    if (entry?.status==='loading') {
 
-    } else {
-
-        box.appendChild(previous.thumbnail(type));
-
-        if (entry.status === 'loading') {
-
-            entry.listeners.push(paint);
-
-        }
+        entry.listeners.push(paint);
 
     }
 
@@ -787,78 +1167,89 @@ function thumbnail(type) {
 
 }
 
-// ==========================================
-// 10 — ARTWORK DIAGNOSTICS
-// ==========================================
+/* ==========================================
+   13 — ARTWORK AUDIT
+   ========================================== */
 
 function audit() {
 
     const categories = {};
 
-    for (const [folder, entries] of Object.entries(library)) {
+    for (const [folder,entries] of Object.entries(library)) {
 
         categories[folder] = Object.keys(entries).length;
 
     }
 
-    const entries = [...cache.entries()];
-
     return {
 
-        version: '2.1.0',
+        version:'3.0.0',
 
-        registeredFiles: Object.values(categories)
-            .reduce((a, b) => a + b, 0),
+        registeredFiles:Object.values(categories)
 
-        mappedBuildings: Object.keys(files).length,
+            .reduce((a,b)=>a+b,0),
+
+        mappedBuildings:Object.keys(files).length,
 
         categories,
 
-        loaded: entries.filter(
-            ([path, e]) => e.status === 'ready'
-        ).length,
+        loaded:[...cache.values()]
 
-        loading: entries.filter(
-            ([path, e]) => e.status === 'loading'
-        ).length,
+            .filter(e=>e.status==='ready').length,
 
-        failed: entries.filter(
-            ([path, e]) => e.status === 'failed'
-        ).map(([path]) => path)
+        failed:[...cache.entries()]
+
+            .filter(([p,e])=>e.status==='failed')
+
+            .map(([p])=>p),
+
+        missing:[...missing]
 
     };
 
 }
 
-// ==========================================
-// 11 — PUBLIC ARTWORK INTERFACE
-// ==========================================
-
-for (const folder of Object.keys(library)) {
-
-    Object.freeze(library[folder]);
-
-}
+/* ==========================================
+   14 — PUBLIC INTERFACE
+   ========================================== */
 
 window.TownArtwork = Object.freeze({
 
     ...previous,
 
-    version: '2.1.0',
+    version:'3.0.0',
 
-    library: Object.freeze(library),
+    library,
 
-    individualFiles: Object.freeze(files),
+    individualFiles:files,
 
     thumbnail,
 
-    getImage,
+    getImage(folder,name) {
 
-    resolve(folder, name) {
+        return ready(
+
+            library[folder]?.[name]
+
+        )?.image||null;
+
+    },
+
+    getSprite(folder,name) {
+
+        return ready(
+
+            library[folder]?.[name]
+
+        );
+
+    },
+
+    resolve(folder,name) {
 
         const path = library[folder]?.[name];
 
-        return path ? BASE + path : null;
+        return path?BASE+path:null;
 
     },
 
@@ -868,7 +1259,7 @@ window.TownArtwork = Object.freeze({
 
 console.info(
 
-    'Buttercup Valley — V2.1 artwork registry ready',
+    'Everhaven — Artwork Engine V3 ready',
 
     audit()
 
