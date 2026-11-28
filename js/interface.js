@@ -978,10 +978,20 @@ function buildPanel(parent){
    tool?.type===id?'selected':''
   );
 
-  add(node,'span',d.icon||
-   (groupOf(id)==='Agriculture'?'🌾':'🏭'),
-   'symbol'
-  );
+    if(window.TownArtwork){
+
+   node.appendChild(
+    TownArtwork.thumbnail(id)
+   );
+
+  }else{
+
+   add(node,'span',d.icon||
+    (groupOf(id)==='Agriculture'?'🌾':'🏭'),
+    'symbol'
+   );
+
+  }
 
   add(node,'strong',d.name);
 
