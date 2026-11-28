@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town Builder — Population</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;background:#101e18;
+    color:#edf4e9;font-family:Arial,sans-serif
+}
+header{padding:18px;background:#1b3024}
+h1{font-size:23px;color:#c2e3a4;margin:0}
+h2{font-size:17px;color:#c6dfb7}
+.muted{color:#abc0ac;font-size:13px;line-height:1.6}
+.stats,.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.stat,.panel{
+    background:#1b3024;border:1px solid #405747;
+    border-radius:10px;padding:14px
+}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.layout{
+    display:grid;grid-template-columns:260px minmax(0,1fr);
+    gap:12px;padding:12px
+}
+button,input,select{
+    padding:10px;font:inherit;color:#edf4e9;
+    background:#304b38;border:1px solid #4c694e;
+    border-radius:7px
+}
+button{cursor:pointer}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.4}
+aside button,aside select,aside input{width:100%;margin:5px 0}
+label{display:block;font-size:13px;margin-top:10px}
+.confirm{background:#488f50}
+.cancel{background:#934a43}
+.valid{color:#b2e99f}
+.invalid{color:#ffaaa0}
+.map{
+    display:grid;grid-template-columns:repeat(18,minmax(0,1fr));
+    gap:1px;background:#53684c;padding:3px;border-radius:8px
+}
+.tile{
+    border:0;border-radius:1px;padding:0;
+    aspect-ratio:1;background:#9abb7d;
+    font-size:clamp(8px,2vw,25px);overflow:hidden
+}
+.tile.road{background:#737e7d}
+.tile.home{background:#d6c6a2}
+.tile.empty{background:#bca68b}
+.tile.work{background:#8eb7be}
+.tile.utility{background:#dbc36e}
+.tile.park{background:#79ae70}
+.tile.selected{box-shadow:inset 0 0 0 3px #fff2ac}
+.section{padding:12px;background:#263e2e;border-radius:8px;margin:10px 0}
+.bottom{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:12px;padding:12px
+}
+.bar{height:8px;background:#102419;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.fill{height:100%;background:#83bd77}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #405747}
+.test{padding:9px;border-bottom:1px solid #405747;font-size:14px}
+a{color:#c2e3a4}
+footer{padding:16px}
+@media(max-width:720px){
+    .layout,.bottom{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Town Builder V1.0</h1>
+<p class="muted">Population & Community — Integration Test</p>
+<div id="stats" class="stats"></div>
+</header>
+
+<div class="layout">
+
+<aside class="panel">
+<h2>Town construction</h2>
+
+<select id="building"></select>
+<button id="build">Add selected building</button>
+<p class="muted">Test buildings use the next available plot.</p>
+
+<h2>Taxation</h2>
+
+<label>Household tax: <span id="houseRate"></span></label>
+<input id="houseTax" type="range" min="0" max="30" value="10">
+
+<label>Business tax: <span id="businessRate"></span></label>
+<input id="businessTax" type="range" min="0" max="30" value="15">
+
+<h2>Infrastructure</h2>
+
+<button id="roads">Connect starter roads</button>
+<button id="utilities">Connect starter utilities</button>
+<button id="disconnect">Disconnect utilities</button>
+<button id="reset" class="cancel">Reset test town</button>
+
+</aside>
+
+<section class="panel">
+<h2>Living town</h2>
+
+<div class="toolbar">
+    <button id="day1" class="confirm">Advance 1 day</button>
+    <button id="day3">Advance 3 days</button>
+    <button id="day7">Advance 7 days</button>
+</div>
+
+<p id="message" class="valid"></p>
+<div id="details" class="section">Select a building.</div>
+<div id="map" class="map"></div>
+<p id="migration" class="muted"></p>
+</section>
+
+</div>
+
+<div class="bottom">
+<section class="panel">
+<h2>Community services</h2>
+<div id="services"></div>
+</section>
+
+<section class="panel">
+<h2>Employment & commuting</h2>
+<p id="jobs"></p>
+<p id="commutes" class="muted"></p>
+
+<table>
+<thead><tr><th>Workplace</th><th>Filled</th><th>Vacant</th></tr></thead>
+<tbody id="workplaces"></tbody>
+</table>
+</section>
+
+<section class="panel">
+<h2>Population history</h2>
+<table>
+<thead><tr><th>Day</th><th>Population</th><th>Happiness</th></tr></thead>
+<tbody id="history"></tbody>
+</table>
+</section>
+
+<section class="panel">
+<h2>Tourism & finances</h2>
+<div id="finance"></div>
+</section>
+</div>
+
+<section class="panel" style="margin:12px">
+<h2>Automated integration tests</h2>
+<div id="tests"></div>
+<h3 id="summary"></h3>
+</section>
+
+<footer>
+<a href="./v1-save.html">Save workspace</a> |
+<a href="./index.html">Original game</a>
+</footer>
+
+<script src="./js/engine.js"></script>
+<script src="./js/transport.js"></script>
+<script src="./js/utilities.js"></script>
+<script src="./js/farming.js"></script>
+<script src="./js/industry.js"></script>
+<script src="./js/economy.js"></script>
+<script src="./js/simulation.js"></script>
+
+<script>
+(() => {
+'use strict';
+
+const $=id=>document.getElementById(id);
+const P=(x,y)=>({x,y});
+const money=n=>'£'+n.toLocaleString('en-GB');
+
+const BUILDINGS={
+    ...TownEconomyBuildings,
+    ...TownSimulationBuildings,
+    ...TownIndustryBuildings,
+    ...TownFarmBuildings
+};
+
+const labels={
+    education:'Education',healthcare:'Healthcare',
+    police:'Police protection',fire:'Fire protection',
+    shopping:'Shopping',leisure:'Leisure'
+};
+
+let w,selected=null;
+
+function fixture(){
+
+    const t=new TownEngine({
+        width:18,height:12,cash:25000
+    });
+
+    const f=new TownFarming(t);
+    const i=new TownIndustry(t,f);
+    const e=new TownEconomy(t,f,i);
+    const n=new TownTransport(t);
+    const u=new TownUtilities(t);
+    const s=new TownSimulation(t,e,n,u);
+
+    return {t,f,i,e,n,u,s};
+}
+
+function place(w,type,x,y){
+    const r=w.t.place(type,x,y);
+    if(!r.ok)throw Error(r.reason);
+    return r.building.id;
+}
+
+function notice(text,ok=true){
+    $('message').textContent=text;
+    $('message').className=ok?'valid':'invalid';
+}
+
+function reset(){
+
+    w=fixture();
+
+    const a=place(w,'econCottage',1,1);
+    const b=place(w,'econFamilyHome',3,1);
+
+    place(w,'econApartments',6,1);
+    place(w,'econCafe',1,4);
+    place(w,'econGrocer',4,4);
+    place(w,'industryMill',7,5);
+    place(w,'econSolar',10,1);
+    place(w,'econWater',13,1);
+    place(w,'econSewage',15,1);
+    place(w,'simPark',1,8);
+    place(w,'econClinic',12,7);
+
+    w.s.sync();
+
+    w.e.setOccupancy(a,1);
+    w.e.setOccupancy(b,1);
+
+    w.i.add('bread',20);
+
+    selected=null;
+    $('houseTax').value=10;
+    $('businessTax').value=15;
+
+    notice('Starter town ready.');
+    render();
+}
+
+for(const [id,d] of Object.entries(BUILDINGS)){
+    const o=document.createElement('option');
+    o.value=id;
+    o.textContent=d.name+' — '+money(d.cost);
+    $('building').appendChild(o);
+}
+
+$('build').onclick=()=>{
+
+    const type=$('building').value;
+
+    for(let y=0;y<w.t.height;y++){
+        for(let x=0;x<w.t.width;x++){
+
+            const p=w.t.preview(type,x,y);
+
+            if(!p.ok)continue;
+
+            if(p.cells.some(k=>
+                w.n.layers.surface.has(k)
+            ))continue;
+
+            selected=place(w,type,x,y);
+            notice('Building constructed.');
+            render();
+            return;
+        }
+    }
+
+    notice('No suitable plot or insufficient funds.',false);
+};
+
+function networks(utility){
+
+    const routes=[
+        [P(1,3),P(16,3)],
+        [P(1,2),P(4,2)],
+        [P(1,2),P(1,3)]
+    ];
+
+    const types=utility
+        ?['power','water','sewage']:['road'];
+
+    for(const type of types){
+        for(const [a,b] of routes){
+
+            const r=utility
+                ?w.u.commit(type,a,b)
+                :w.n.build(type,a,b);
+
+            if(!r.ok){
+                notice(r.reason,false);
+                render();
+                return;
+            }
+        }
+    }
+
+    notice(utility?'Utilities connected.':'Roads connected.');
+    render();
+}
+
+$('roads').onclick=()=>networks(false);
+$('utilities').onclick=()=>networks(true);
+
+$('disconnect').onclick=()=>{
+    for(const set of Object.values(w.u.lines))set.clear();
+    notice('Utilities disconnected.');
+    render();
+};
+
+function taxes(){
+
+    w.e.setTaxes(
+        Number($('houseTax').value),
+        Number($('businessTax').value)
+    );
+
+    render();
+}
+
+$('houseTax').oninput=taxes;
+$('businessTax').oninput=taxes;
+
+for(const days of [1,3,7]){
+    $('day'+days).onclick=()=>{
+        w.s.advance(days);
+        notice(days+' simulation day(s) completed.');
+        render();
+    };
+}
+
+$('reset').onclick=()=>{
+    if(confirm('Reset the population test?'))reset();
+};
+
+function row(parent,values){
+
+    const tr=document.createElement('tr');
+
+    for(const value of values){
+        const td=document.createElement('td');
+        td.textContent=value;
+        tr.appendChild(td);
+    }
+
+    parent.appendChild(tr);
+}
+
+function render(){
+
+    const r=w.s.report();
+
+    $('stats').replaceChildren();
+
+    for(const [name,value] of [
+        ['Day',r.day],
+        ['Population',r.population],
+        ['Households',r.households+'/'+r.housingCapacity],
+        ['Happiness',r.happiness+'%'],
+        ['Employed',r.employed+'/'+r.workforce],
+        ['Town funds',money(w.t.cash)]
+    ]){
+
+        const box=document.createElement('div');
+        box.className='stat';
+        box.textContent=name;
+
+        const strong=document.createElement('strong');
+        strong.textContent=value;
+        box.appendChild(strong);
+
+        $('stats').appendChild(box);
+    }
+
+    $('houseRate').textContent=w.e.householdTax+'%';
+    $('businessRate').textContent=w.e.businessTax+'%';
+
+    $('map').replaceChildren();
+
+    for(let y=0;y<w.t.height;y++){
+        for(let x=0;x<w.t.width;x++){
+
+            const tile=document.createElement('button');
+            tile.className='tile';
+
+            const b=w.t.buildings.get(
+                w.t.occupied.get(w.t.key(x,y))
+            );
+
+            if(w.n.get(x,y))
+                tile.classList.add('road');
+
+            if(b){
+
+                const d=BUILDINGS[b.type];
+                const h=r.housing.get(b.id);
+
+                tile.classList.add(
+                    h?(h.occupied?'home':'empty'):
+                    d.kind==='utility'?'utility':
+                    d.kind==='leisure'?'park':'work'
+                );
+
+                if(b.id===selected)
+                    tile.classList.add('selected');
+
+                if(b.x===x&&b.y===y)
+                    tile.textContent=d.icon||'🏭';
+
+                tile.title=d.name;
+
+                tile.onclick=()=>{
+                    selected=b.id;
+                    render();
+                };
+            }
+
+            $('map').appendChild(tile);
+        }
+    }
+
+    const b=w.t.buildings.get(selected);
+    const h=r.housing.get(selected);
+
+    $('details').textContent=b
+        ?BUILDINGS[b.type].name+' — '+
+            (h
+                ?h.occupied+'/'+h.capacity+' households · '+
+                 h.happiness+'% happiness · '+
+                 h.utilities+'% utilities · '+
+                 h.employed+'/'+h.workers+' employed'
+                :'Jobs: '+w.s.jobsFor(b))
+        :'Select a building to inspect it.';
+
+    $('migration').textContent=
+        'Vacant housing: '+r.vacantHousing+
+        ' | Last arrivals: '+(w.s.last?.arrivals||0)+
+        ' | Departures: '+(w.s.last?.departures||0)+
+        ' | Utilities: '+r.utilityCoverage+'%';
+
+    $('services').replaceChildren();
+
+    for(const [id,d] of Object.entries(r.services)){
+
+        const label=document.createElement('div');
+
+        label.textContent=labels[id]+' — '+
+            Math.round(d.coverage*100)+'%';
+
+        const bar=document.createElement('div');
+        bar.className='bar';
+
+        const fill=document.createElement('div');
+        fill.className='fill';
+        fill.style.width=(d.coverage*100)+'%';
+
+        bar.appendChild(fill);
+        $('services').append(label,bar);
+    }
+
+    $('jobs').textContent=
+        r.employed+' employed · '+
+        r.unemployed+' unemployed · '+
+        r.vacancies+' vacancies';
+
+    $('commutes').textContent=
+        r.walking+' walking · '+
+        r.roadTravel+' using connected roads';
+
+    $('workplaces').replaceChildren();
+
+    for(const j of r.workplaces)
+        row($('workplaces'),[
+            BUILDINGS[j.building.type].name,
+            j.filled,j.capacity-j.filled
+        ]);
+
+    $('history').replaceChildren();
+
+    for(const h of w.s.history.slice(0,10))
+        row($('history'),[
+            h.day,h.population,h.happiness+'%'
+        ]);
+
+    $('finance').textContent=
+        r.visitors+' potential visitors/day · '+
+        money(w.s.tourismRevenue)+' tourism revenue · '+
+        money(w.e.arrears)+' unpaid bills · '+
+        'Last daily balance: '+
+        money(w.e.last?.cashChange||0);
+}
+
+// AUTOMATED TESTS
+
+let passed=0,failed=0;
+
+function test(name,fn){
+
+    let ok=false,error='';
+
+    try{ok=!!fn()}
+    catch(e){error=e.message}
+
+    const div=document.createElement('div');
+
+    div.className='test '+(ok?'valid':'invalid');
+    div.textContent=(ok?'PASS — ':'FAIL — ')+name;
+    if(error)div.title=error;
+
+    $('tests').appendChild(div);
+
+    if(ok)passed++;
+    else failed++;
+}
+
+test('New homes start empty',()=>{
+    const a=fixture();
+    place(a,'econCottage',1,1);
+    return a.s.report().households===0;
+});
+
+test('Households determine population',()=>{
+    const a=fixture();
+    const id=place(a,'econFamilyHome',1,1);
+    a.s.sync();
+    a.e.setOccupancy(id,2);
+    return a.s.report().population===6;
+});
+
+test('Local employment is assigned',()=>{
+    const a=fixture();
+    const id=place(a,'econCottage',1,1);
+    place(a,'econCafe',4,1);
+    a.s.sync();
+    a.e.setOccupancy(id,1);
+    return a.s.report().walking===2;
+});
+
+test('Disconnected distant jobs are inaccessible',()=>{
+    const a=fixture();
+    const id=place(a,'econCottage',1,1);
+    place(a,'econCafe',14,1);
+    a.s.sync();
+    a.e.setOccupancy(id,1);
+    return a.s.report().employed===0;
+});
+
+test('Connected roads enable distant employment',()=>{
+    const a=fixture();
+    const id=place(a,'econCottage',1,1);
+    place(a,'econCafe',14,1);
+    a.n.build('road',P(1,2),P(14,2));
+    a.s.sync();
+    a.e.setOccupancy(id,1);
+    return a.s.report().roadTravel===2;
+});
+
+test('Small villages receive regional services',()=>{
+    const a=fixture();
+    return Object.values(a.s.serviceReport(2))
+        .every(d=>d.coverage===1);
+});
+
+test('Connected utilities improve happiness',()=>{
+    const a=fixture();
+    const id=place(a,'econCottage',1,1);
+    place(a,'econSolar',10,1);
+    a.s.sync();
+    a.e.setOccupancy(id,1);
+    const before=a.s.report().happiness;
+    a.u.commit('power',P(1,3),P(11,3));
+    a.u.commit('power',P(1,2),P(1,3));
+    return a.s.report().happiness>before;
+});
+
+test('Attractive settlements receive households',()=>{
+    const a=fixture();
+    place(a,'econCottage',1,1);
+    place(a,'econCafe',3,1);
+    a.s.advance();
+    return a.s.report().households===1;
+});
+
+test('Occupancy generates rent',()=>{
+    const a=fixture();
+    const id=place(a,'econCottage',1,1);
+    a.s.sync();
+    a.e.setOccupancy(id,1);
+    a.s.advance(1,{migration:false});
+    return a.e.last.rent===12;
+});
+
+test('Museums and accommodation generate tourism',()=>{
+    const a=fixture();
+    place(a,'simMuseum',1,1);
+    place(a,'econHotel',5,1);
+    a.s.advance();
+    return a.s.tourismRevenue===48;
+});
+
+test('All systems use one simulation clock',()=>{
+    const a=fixture();
+    a.s.advance(3);
+    return a.f.day===4&&
+        a.e.history.length===3&&
+        a.s.history.length===3;
+});
+
+$('summary').textContent=
+    passed+' tests passed · '+failed+' tests failed';
+
+$('summary').className=failed?'invalid':'valid';
+
+reset();
+
+})();
+</script>
+</body>
+</html>
