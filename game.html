@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town Builder V1.0</title>
+
+<style>
+:root{
+ --bg:#13241c;
+ --panel:#20372a;
+ --border:#49634a;
+ --text:#edf3e6;
+ --muted:#b6cab2;
+ --accent:#a6cc83;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font:14px Arial,sans-serif;
+}
+button,input,select{
+ font:inherit;
+ color:var(--text);
+ background:#34513b;
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:10px;
+}
+button{cursor:pointer;min-height:40px}
+button:hover{filter:brightness(1.14)}
+button:disabled{opacity:.4;cursor:default}
+input,select{max-width:100%}
+.confirm{background:#497f43}
+.danger{background:#854943}
+.selected{outline:2px solid var(--accent)}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.good{color:#b6e6a1}
+.bad{color:#ffaaa0}
+h1,h2,h3{color:#d2e7bc}
+h1{font-size:32px;margin:0 0 12px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:16px 0 8px}
+p{line-height:1.5}
+label{display:block;margin:10px 0 5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:9px}
+.box{
+ padding:13px;
+ margin:10px 0;
+ border:1px solid var(--border);
+ border-radius:10px;
+ background:#294332;
+}
+.menu{
+ max-width:900px;
+ margin:35px auto;
+ padding:20px;
+}
+.hero{padding:30px 0;text-align:center}
+.hero-icon{font-size:64px}
+.menu-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:16px;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:16px;
+ min-width:0;
+}
+.panel input,.panel select{width:100%;margin:4px 0}
+.town-card{
+ padding:12px;
+ background:#2d4834;
+ border:1px solid var(--border);
+ border-radius:10px;
+ margin:8px 0;
+}
+.town-card strong{font-size:16px}
+.topbar{
+ padding:10px;
+ background:#20372a;
+ border-bottom:1px solid var(--border);
+}
+.stats{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:8px 0;
+}
+.stat{
+ background:#2d4735;
+ border-radius:7px;
+ padding:8px 12px;
+ min-width:90px;
+ font-size:11px;
+ color:var(--muted);
+}
+.stat strong{
+ display:block;
+ font-size:17px;
+ color:var(--text);
+ margin-top:4px;
+}
+.toolbar{
+ display:flex;
+ gap:6px;
+ overflow-x:auto;
+ padding:8px;
+ background:#192d22;
+}
+.toolbar button{flex:none;white-space:nowrap}
+#notice{
+ padding:8px 12px;
+ margin:0;
+ min-height:34px;
+ background:#182e21;
+}
+.game-layout{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 320px;
+ min-height:540px;
+}
+.game-layout.closed{grid-template-columns:1fr}
+.map-wrap{
+ position:relative;
+ min-width:0;
+ background:#83a86c;
+ overflow:hidden;
+}
+#map{
+ width:100%;
+ height:calc(100dvh - 205px);
+ min-height:420px;
+ display:block;
+ touch-action:none;
+ cursor:crosshair;
+}
+.camera{
+ position:absolute;
+ bottom:12px;
+ right:12px;
+ display:flex;
+ gap:5px;
+}
+.camera button{
+ background:#243c2d;
+ min-width:44px;
+}
+#side{
+ background:var(--panel);
+ padding:12px;
+ max-height:calc(100dvh - 205px);
+ overflow-y:auto;
+ border-left:1px solid var(--border);
+}
+#side input,#side select{width:100%;margin:4px 0}
+#side input[type=checkbox]{width:auto}
+#side button{margin:3px 2px}
+#side label{color:var(--muted)}
+.panel-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.panel-title h2{margin:0}
+#plan{
+ padding:10px;
+ background:#304a36;
+ border-bottom:1px solid var(--border);
+}
+.catalogue{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:7px;
+ margin:10px 0;
+}
+.catalogue button{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ min-height:85px;
+ white-space:normal;
+ text-align:center;
+}
+.catalogue .symbol{font-size:24px;margin-bottom:5px}
+table{
+ border-collapse:collapse;
+ width:100%;
+ font-size:12px;
+}
+td,th{
+ text-align:left;
+ padding:8px 4px;
+ border-bottom:1px solid var(--border);
+}
+.bar{
+ height:8px;
+ background:#14291c;
+ border-radius:5px;
+ overflow:hidden;
+ margin:5px 0 10px;
+}
+.fill{height:100%;background:#9ac579}
+a{color:#c4e2aa}
+footer{text-align:center;padding:16px;color:var(--muted)}
+@media(max-width:800px){
+ .menu-grid,.game-layout{grid-template-columns:1fr}
+ .menu{margin:0;padding:12px}
+ .hero{padding:20px 0}
+ .game-layout{display:flex;flex-direction:column}
+ #side{order:-1;border-left:0;max-height:36dvh}
+ #map{height:60dvh;min-height:340px}
+ .stat{padding:6px 8px;min-width:75px}
+ .stat strong{font-size:14px}
+ .topbar{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- MAIN MENU -->
+<section id="menu" class="menu">
+
+ <div class="hero">
+  <div class="hero-icon">🏡</div>
+  <h1>Town Builder</h1>
+  <p>Build your town. Your way.</p>
+  <p class="muted">V1.0 — Unified development build</p>
+ </div>
+
+ <p id="menuNotice"></p>
+
+ <div class="menu-grid">
+
+  <section class="panel">
+   <h2>Create a new town</h2>
+
+   <label for="townName">Town name</label>
+   <input id="townName" maxlength="60"
+          placeholder="My new town">
+
+   <label for="landscape">Landscape</label>
+   <select id="landscape">
+    <option value="countryside">Countryside</option>
+    <option value="coast">Coastal town</option>
+    <option value="island">Island</option>
+    <option value="flat">Open grassland</option>
+   </select>
+
+   <label for="mapSize">Map size</label>
+   <select id="mapSize">
+    <option value="32">Small — 32 × 32</option>
+    <option value="48" selected>Medium — 48 × 48</option>
+    <option value="64">Large — 64 × 64</option>
+   </select>
+
+   <p class="muted">Starting funds: £20,000</p>
+
+   <button id="createTown" class="confirm">
+    Create town
+   </button>
+  </section>
+
+  <section class="panel">
+   <h2>My saved towns</h2>
+   <div id="savedTowns"></div>
+
+   <button id="importTown">Import backup</button>
+
+   <input id="backupFile" type="file"
+          accept=".json,application/json"
+          class="hidden">
+  </section>
+
+ </div>
+
+ <footer>
+  Free to play · No advertisements · No premium currency
+  <br><br>
+  <a href="./index.html">Return to original game</a>
+ </footer>
+
+</section>
+
+<!-- MAIN GAME -->
+<section id="game" class="hidden">
+
+ <header class="topbar">
+
+  <div class="row">
+   <strong id="gameName"></strong>
+   <button id="mainMenu">☰ My towns</button>
+   <button id="saveNow">💾 Save</button>
+   <button id="pause">Ⅱ Pause</button>
+   <button id="play">▶ Play</button>
+   <button id="fast">▶▶ Fast</button>
+   <button id="nextDay">+1 day</button>
+  </div>
+
+  <div id="stats" class="stats"></div>
+
+ </header>
+
+ <nav class="toolbar">
+  <button data-panel="build">🏠 Build</button>
+  <button data-panel="terrain">🌍 Terrain</button>
+  <button data-panel="transport">🛣️ Transport</button>
+  <button data-panel="utilities">⚡ Utilities</button>
+  <button data-panel="landscape">🌳 Landscaping</button>
+  <button data-panel="habitats">🐎 Wildlife</button>
+  <button data-panel="population">👥 Population</button>
+  <button data-panel="finance">£ Finances</button>
+  <button data-panel="inventory">📦 Inventory</button>
+  <button data-panel="trade">🚚 Trade</button>
+  <button data-panel="research">🔬 Research</button>
+  <button data-panel="achievements">🏆 Achievements</button>
+  <button data-panel="settings">⚙ Settings</button>
+ </nav>
+
+ <p id="notice" class="muted">Welcome to your town.</p>
+
+ <section id="plan" class="hidden">
+  <div class="row">
+   <strong id="planText"></strong>
+   <button id="rotate">↻ Rotate</button>
+   <button id="bend">↱ Change bend</button>
+   <button id="confirm" class="confirm">✓ Confirm</button>
+   <button id="cancel" class="danger">✕ Cancel</button>
+  </div>
+ </section>
+
+ <main id="gameLayout" class="game-layout closed">
+
+  <div class="map-wrap">
+   <canvas id="map" aria-label="Isometric town map"></canvas>
+
+   <div class="camera">
+    <button id="zoomOut" aria-label="Zoom out">−</button>
+    <button id="zoomIn" aria-label="Zoom in">+</button>
+    <button id="fitMap">Fit</button>
+   </div>
+  </div>
+
+  <aside id="side" class="hidden">
+   <div class="panel-title">
+    <h2 id="panelTitle"></h2>
+    <button id="closePanel" aria-label="Close panel">✕</button>
+   </div>
+   <div id="panelContent"></div>
+  </aside>
+
+ </main>
+
+</section>
+
+<!-- EXISTING GAME MODULES -->
+<script src="./js/assets.js"></script>
+<script src="./js/engine.js"></script>
+<script src="./js/terrain.js"></script>
+<script src="./js/construction.js"></script>
+<script src="./js/transport.js"></script>
+<script src="./js/utilities.js"></script>
+<script src="./js/farming.js"></script>
+<script src="./js/industry.js"></script>
+<script src="./js/economy.js"></script>
+<script src="./js/simulation.js"></script>
+<script src="./js/progression.js"></script>
+<script src="./js/landscaping.js"></script>
+<script src="./js/save.js"></script>
+
+<!-- NEW UNIFIED GAME MODULES -->
+<script src="./js/graphics.js"></script>
+<script src="./js/interface.js"></script>
+
+</body>
+</html>
