@@ -740,3 +740,384 @@ footer {
         height: 30px;
     }
 }
+
+
+/* =========================================
+   EVERHAVEN PHASE 15.3
+   SWIPEABLE CONSTRUCTION CATALOGUE
+   ========================================= */
+
+#side.everhaven-catalogue {
+    left: 12px;
+    right: 12px;
+    bottom: 110px;
+    width: auto;
+    max-width: none;
+    max-height: 48dvh;
+    padding: 16px 18px;
+    overflow-y: auto;
+    background: rgba(255,248,243,.98);
+    border: 1px solid white;
+    border-radius: 26px;
+    box-shadow: 0 12px 40px #82465726;
+    animation: catalogue-open .2s ease-out;
+}
+
+@keyframes catalogue-open {
+    from {
+        opacity: 0;
+        translate: 0 20px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.everhaven-catalogue .panel-title {
+    position: relative;
+    top: auto;
+    padding: 0 0 8px;
+}
+
+.everhaven-catalogue .panel-title h2 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -.5px;
+}
+
+.eh-catalogue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.eh-catalogue-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 150px;
+    max-width: 360px;
+    padding: 0 13px;
+    background: #F8EAE5;
+    border: 1px solid #EBD4D2;
+    border-radius: 16px;
+}
+
+.eh-catalogue-search svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    stroke: #824657;
+    fill: none;
+    stroke-width: 1.8;
+}
+
+#side .eh-catalogue-search input {
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13px;
+}
+
+.eh-catalogue-count {
+    color: #987783;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.eh-category-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 2px 10px;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+}
+
+.eh-category-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.eh-category-strip button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 9px 17px;
+    border-radius: 22px;
+    background: #F6E3DA;
+    border: 1px solid transparent;
+    color: #824657;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.eh-category-strip button:nth-child(3n+2) {
+    background: #F4D8E0;
+}
+
+.eh-category-strip button:nth-child(3n+3) {
+    background: #E9DFF1;
+}
+
+.eh-category-strip button.selected {
+    background: #C9788C;
+    color: white;
+    outline: none;
+    box-shadow: 0 3px 8px #82465720;
+}
+
+.eh-carousel-wrap {
+    position: relative;
+}
+
+.everhaven-catalogue .catalogue {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px 4px 12px;
+    margin: 0;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #E9A6B7 transparent;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+}
+
+.everhaven-catalogue .catalogue > button {
+    flex: 0 0 156px;
+    width: 156px;
+    min-width: 156px;
+    min-height: 170px;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #EBD4D2;
+    background: linear-gradient(
+        155deg,
+        #FFFFFF,
+        #FCEDE4 65%,
+        #F6DCE4
+    );
+    scroll-snap-align: start;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.everhaven-catalogue .catalogue > button:hover {
+    border-color: #C9788C;
+    box-shadow: 0 4px 12px #82465716;
+}
+
+.everhaven-catalogue .catalogue > button.selected {
+    border: 2px solid #C9788C;
+    background: #F6D5DF;
+    outline: none;
+}
+
+.everhaven-catalogue .catalogue img,
+.everhaven-catalogue .catalogue canvas {
+    width: 100% !important;
+    height: 105px !important;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.everhaven-catalogue .catalogue strong {
+    display: block;
+    width: 100%;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+    margin-top: 5px;
+}
+
+.everhaven-catalogue .catalogue .muted {
+    display: block;
+    width: 100%;
+    color: #824657;
+    font-weight: 600;
+    text-align: center;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.everhaven-catalogue .catalogue > button[hidden] {
+    display: none !important;
+}
+
+.eh-carousel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.eh-carousel-footer span {
+    color: #987783;
+    font-size: 11px;
+    text-align: center;
+}
+
+.eh-scroll-button {
+    width: 35px;
+    min-height: 35px;
+    padding: 0;
+    border-radius: 50%;
+    background: #F3D5DE;
+    border: none;
+    color: #824657;
+    font-size: 22px;
+}
+
+.eh-dragging {
+    cursor: grabbing !important;
+    scroll-snap-type: none !important;
+}
+
+.eh-dragging * {
+    cursor: grabbing !important;
+}
+
+.eh-empty {
+    padding: 25px;
+    text-align: center;
+    color: #987783;
+    font-size: 13px;
+}
+
+#plan.eh-placement {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    background: rgba(255,248,243,.98);
+    border-radius: 24px;
+}
+
+#plan.eh-placement.hidden {
+    display: none !important;
+}
+
+#plan.eh-placement #planText {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+#plan.eh-placement button {
+    min-height: 44px;
+    padding: 10px 17px;
+    border-radius: 15px;
+}
+
+#plan.eh-placement #confirm {
+    background: #C9788C;
+    color: white;
+    border: none;
+}
+
+#plan.eh-placement #confirm:disabled {
+    opacity: .4;
+}
+
+#plan.eh-placement #cancel {
+    background: #F7E3DA;
+}
+
+#plan.eh-placement #rotate {
+    background: #E9DFF1;
+}
+
+#plan.eh-placement #bend {
+    background: #E2EBDD;
+}
+
+@media (max-width: 800px) {
+
+    #side.everhaven-catalogue {
+        left: 7px;
+        right: 7px;
+        bottom: 94px;
+        padding: 12px;
+        max-height: 49dvh;
+        border-radius: 22px;
+    }
+
+    .everhaven-catalogue .panel-title h2 {
+        font-size: 18px;
+    }
+
+    .everhaven-catalogue .catalogue {
+        gap: 9px;
+    }
+
+    .everhaven-catalogue .catalogue > button {
+        flex-basis: 132px;
+        width: 132px;
+        min-width: 132px;
+        min-height: 150px;
+        padding: 8px;
+    }
+
+    .everhaven-catalogue .catalogue img,
+    .everhaven-catalogue .catalogue canvas {
+        height: 85px !important;
+    }
+
+    .eh-category-strip button {
+        min-height: 38px;
+        padding: 8px 13px;
+    }
+
+    #plan.eh-placement {
+        bottom: 94px;
+        width: max-content;
+        max-width: calc(100% - 20px);
+        padding: 10px;
+    }
+
+    #plan.eh-placement button {
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (max-height: 500px) {
+
+    #side.everhaven-catalogue {
+        max-height: 55dvh;
+        bottom: 80px;
+    }
+
+    .everhaven-catalogue .catalogue > button {
+        min-height: 125px;
+    }
+
+    .everhaven-catalogue .catalogue img,
+    .everhaven-catalogue .catalogue canvas {
+        height: 65px !important;
+    }
+
+    .eh-carousel-footer {
+        margin-top: 0;
+    }
+}
+
+
