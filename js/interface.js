@@ -277,7 +277,7 @@ function newTown(){
  if(!name)throw Error('Enter a town name');
 
  const world=TownSave.createWorld({
-  width:size,height:size,cash:20000
+  width:size,height:size,cash:100000
  });
 
  const seed=Math.floor(Math.random()*1000000);
