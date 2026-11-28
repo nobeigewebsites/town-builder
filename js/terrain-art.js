@@ -1,52 +1,38 @@
 
 /* TOWN BUILDER V1.0
-   CONTINUOUS NATURAL TERRAIN
-   PHASE 14B */
+   NATURAL LANDSCAPE — VERSION 3 */
 
 (() => {
 'use strict';
 
-const cache=new WeakMap();
+const cache = new WeakMap();
 
-const colors={
- grass:[125,157,85],
- soil:[151,117,78],
- sand:[211,193,148],
- paving:[170,171,160],
- gravel:[157,151,138],
- water:[63,124,145]
+const COLORS = {
+ grass: [112,145,78],
+ soil: [143,112,77],
+ sand: [211,194,151],
+ paving: [166,168,157],
+ gravel: [151,147,135]
 };
 
-const mix=(a,b,t)=>a+(b-a)*t;
+const clamp = n => Math.max(0,Math.min(1,n));
+const mix = (a,b,t) => a+(b-a)*t;
 
-const clamp=n=>Math.max(0,Math.min(1,n));
-
-const smooth=n=>{
+function smooth(n){
  n=clamp(n);
  return n*n*(3-2*n);
-};
-
-// ==========================================
-// NATURAL PROCEDURAL TEXTURES
-// ==========================================
+}
 
 function hash(x,y){
-
- let n=
-  Math.imul(x+173,374761393)^
-  Math.imul(y+491,668265263);
-
+ let n=Math.imul(x+173,374761393)^
+       Math.imul(y+491,668265263);
  n=Math.imul(n^(n>>>13),1274126177);
-
  return ((n^(n>>>16))>>>0)/4294967295;
-
 }
 
 function noise(x,y){
-
  const i=Math.floor(x);
  const j=Math.floor(y);
-
  const u=smooth(x-i);
  const v=smooth(y-j);
 
@@ -55,20 +41,118 @@ function noise(x,y){
   mix(hash(i,j+1),hash(i+1,j+1),u),
   v
  );
+}
+
+// ==========================================
+// SMOOTH WATER BOUNDARIES
+// ==========================================
+
+function waterMask(t){
+
+ const scale=8;
+ const width=t.width*scale;
+ const height=t.height*scale;
+
+ let data=new Float32Array(width*height);
+
+ for(let y=0;y<height;y++){
+  for(let x=0;x<width;x++){
+
+   data[y*width+x]=t.getTerrain(
+    Math.floor(x/scale),
+    Math.floor(y/scale)
+   )==='water'?1:0;
+
+  }
+ }
+
+ // Round off sharp corners without changing
+ // the underlying gameplay terrain.
+
+ for(let pass=0;pass<2;pass++){
+
+  const horizontal=new Float32Array(data.length);
+  const vertical=new Float32Array(data.length);
+
+  for(let y=0;y<height;y++){
+   for(let x=0;x<width;x++){
+
+    let total=0;
+
+    for(let k=-2;k<=2;k++){
+
+     const nx=Math.max(
+      0,Math.min(width-1,x+k)
+     );
+
+     total+=data[y*width+nx];
+
+    }
+
+    horizontal[y*width+x]=total/5;
+
+   }
+  }
+
+  for(let y=0;y<height;y++){
+   for(let x=0;x<width;x++){
+
+    let total=0;
+
+    for(let k=-2;k<=2;k++){
+
+     const ny=Math.max(
+      0,Math.min(height-1,y+k)
+     );
+
+     total+=horizontal[ny*width+x];
+
+    }
+
+    vertical[y*width+x]=total/5;
+
+   }
+  }
+
+  data=vertical;
+
+ }
+
+ function sample(x,y){
+
+  x=Math.max(0,Math.min(width-1,x*scale-.5));
+  y=Math.max(0,Math.min(height-1,y*scale-.5));
+
+  const ix=Math.floor(x);
+  const iy=Math.floor(y);
+
+  const nx=Math.min(width-1,ix+1);
+  const ny=Math.min(height-1,iy+1);
+
+  return mix(
+   mix(data[iy*width+ix],
+       data[iy*width+nx],x-ix),
+   mix(data[ny*width+ix],
+       data[ny*width+nx],x-ix),
+   y-iy
+  );
+
+ }
+
+ return sample;
 
 }
 
 // ==========================================
-// GENERATE CONTINUOUS LANDSCAPE
+// GENERATE DETAILED LANDSCAPE
 // ==========================================
 
-function makeGround(t,signature){
+function generate(t,signature){
 
  const resolution=Math.max(
   4,Math.min(
-   16,
-   Math.floor(
-    2048/Math.max(t.width,t.height)
+   24,Math.floor(
+    1536/Math.max(t.width,t.height)
    )
   )
  );
@@ -85,144 +169,106 @@ function makeGround(t,signature){
  );
 
  const pixels=image.data;
+ const water=waterMask(t);
 
- const wet=(x,y)=>
-  t.inside(x,y)&&
-  t.getTerrain(x,y)==='water';
+ for(let py=0;py<canvas.height;py++){
 
- for(let ty=0;ty<t.height;ty++){
+  for(let px=0;px<canvas.width;px++){
 
-  for(let tx=0;tx<t.width;tx++){
+   const x=(px+.5)/resolution;
+   const y=(py+.5)/resolution;
 
-   const surface=t.getTerrain(tx,ty);
+   const surface=t.getTerrain(
+    Math.floor(x),Math.floor(y)
+   );
 
-   const water=surface==='water';
+   const base=COLORS[surface]||COLORS.grass;
 
-   const base=colors[surface]||colors.grass;
+   const broad=noise(x*.18,y*.18)-.5;
+   const medium=noise(x*2.4,y*2.4)-.5;
+   const detail=noise(x*9,y*9)-.5;
+   const grain=hash(px,py)-.5;
 
-   const edges=[
-    wet(tx-1,ty)!==water,
-    wet(tx+1,ty)!==water,
-    wet(tx,ty-1)!==water,
-    wet(tx,ty+1)!==water
-   ];
+   const shade=
+    broad*18+
+    medium*13+
+    detail*19+
+    grain*18;
 
-   for(let py=0;py<resolution;py++){
+   let r=base[0]+shade;
+   let g=base[1]+shade;
+   let b=base[2]+shade*.7;
 
-    for(let px=0;px<resolution;px++){
+   // Fine natural grass colour variation.
 
-     const u=(px+.5)/resolution;
-     const v=(py+.5)/resolution;
+   if(surface==='grass'){
 
-     const x=tx+u;
-     const y=ty+v;
+    const vegetation=noise(x*5,y*5);
 
-     // Broad landscape colour variation.
+    r+=(vegetation-.5)*12;
+    g+=(vegetation-.5)*10;
+    b+=(vegetation-.5)*5;
 
-     const broad=noise(
-      x*.17,y*.17
-     )-.5;
+    if(hash(px+729,py+317)>.975){
 
-     // Smaller natural texture variation.
-
-     const fine=noise(
-      x*1.35,y*1.35
-     )-.5;
-
-     const grain=hash(
-      tx*resolution+px,
-      ty*resolution+py
-     )-.5;
-
-     // Distance from the shoreline.
-
-     let distance=1;
-
-     if(edges[0])
-      distance=Math.min(distance,u);
-
-     if(edges[1])
-      distance=Math.min(distance,1-u);
-
-     if(edges[2])
-      distance=Math.min(distance,v);
-
-     if(edges[3])
-      distance=Math.min(distance,1-v);
-
-     let r=base[0];
-     let g=base[1];
-     let b=base[2];
-
-     // =================================
-     // NATURAL WATER & SHALLOW EDGES
-     // =================================
-
-     if(water){
-
-      const shallow=
-       1-smooth(distance/.42);
-
-      const wave=Math.sin(
-       x*4+y*2+
-       noise(x*.5,y*.5)*4
-      );
-
-      r=mix(r,126,shallow)+
-       broad*17+wave*2;
-
-      g=mix(g,171,shallow)+
-       broad*20+wave*3;
-
-      b=mix(b,163,shallow)+
-       broad*15+wave*3;
-
-     }else{
-
-      // ===============================
-      // NATURAL GRASS AND LAND SURFACES
-      // ===============================
-
-      const shade=
-       broad*44+
-       fine*18+
-       grain*12;
-
-      r+=shade;
-      g+=shade;
-      b+=shade*.75;
-
-      // Subtle riverbank colour.
-
-      if(
-       surface==='grass'||
-       surface==='soil'
-      ){
-
-       const bank=
-        (1-smooth(distance/.16))*.55;
-
-       r=mix(r,165,bank);
-       g=mix(g,151,bank);
-       b=mix(b,107,bank);
-
-      }
-
-     }
-
-     const k=(
-      (ty*resolution+py)*canvas.width+
-      tx*resolution+px
-     )*4;
-
-     pixels[k]=r;
-     pixels[k+1]=g;
-     pixels[k+2]=b;
-     pixels[k+3]=255;
+     r+=18;
+     g+=14;
+     b+=5;
 
     }
 
    }
+
+   const wet=water(x,y);
+
+   // Thin natural riverbank transition.
+
+   const bank=
+    smooth(wet/.35)*
+    (1-smooth((wet-.35)/.2));
+
+   r=mix(r,156,bank*.55);
+   g=mix(g,151,bank*.55);
+   b=mix(b,106,bank*.55);
+
+   // Continuous water surface with depth.
+
+   const amount=smooth((wet-.42)/.16);
+
+   if(amount>0){
+
+    const shallow=
+     1-smooth((wet-.5)/.48);
+
+    const reflection=noise(
+     x*1.3,y*1.3
+    )-.5;
+
+    const ripple=noise(
+     x*7+y*1.8,y*12
+    )-.5;
+
+    const wr=mix(45,105,shallow)+
+     reflection*10+ripple*4;
+
+    const wg=mix(103,151,shallow)+
+     reflection*13+ripple*6;
+
+    const wb=mix(119,145,shallow)+
+     reflection*12+ripple*7;
+
+    r=mix(r,wr,amount);
+    g=mix(g,wg,amount);
+    b=mix(b,wb,amount);
+
+   }
+
+   const k=(py*canvas.width+px)*4;
+
+   pixels[k]=r;
+   pixels[k+1]=g;
+   pixels[k+2]=b;
+   pixels[k+3]=255;
 
   }
 
@@ -231,9 +277,7 @@ function makeGround(t,signature){
  ctx.putImageData(image,0,0);
 
  const entry={
-  canvas,
-  resolution,
-  signature
+  canvas,resolution,signature
  };
 
  cache.set(t,entry);
@@ -243,7 +287,7 @@ function makeGround(t,signature){
 }
 
 // ==========================================
-// ISOMETRIC LANDSCAPE RENDERING
+// RENDER NATURAL ISOMETRIC TERRAIN
 // ==========================================
 
 TownRenderer.prototype.drawTerrain=function(){
@@ -257,15 +301,11 @@ TownRenderer.prototype.drawTerrain=function(){
 
  let entry=cache.get(t);
 
- // Only regenerate when terrain changes.
-
  if(!entry||entry.signature!==signature){
 
-  entry=makeGround(t,signature);
+  entry=generate(t,signature);
 
  }
-
- const {canvas,resolution}=entry;
 
  const origin=this.project(0,0);
  const right=this.project(1,0);
@@ -273,9 +313,7 @@ TownRenderer.prototype.drawTerrain=function(){
 
  ctx.save();
 
- // Softer background surrounding the map.
-
- ctx.fillStyle='#61765a';
+ ctx.fillStyle='#566b52';
 
  ctx.fillRect(
   0,0,this.width,this.height
@@ -284,26 +322,22 @@ TownRenderer.prototype.drawTerrain=function(){
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality='high';
 
- // Project the continuous texture
- // into the existing isometric world.
-
  ctx.transform(
-  (right.x-origin.x)/resolution,
-  (right.y-origin.y)/resolution,
-  (down.x-origin.x)/resolution,
-  (down.y-origin.y)/resolution,
-  origin.x,
-  origin.y
+  (right.x-origin.x)/entry.resolution,
+  (right.y-origin.y)/entry.resolution,
+  (down.x-origin.x)/entry.resolution,
+  (down.y-origin.y)/entry.resolution,
+  origin.x,origin.y
  );
 
- ctx.drawImage(canvas,0,0);
+ ctx.drawImage(entry.canvas,0,0);
 
  ctx.restore();
 
 };
 
 console.info(
- 'Natural continuous terrain enabled'
+ 'Town Builder — Natural terrain V3 enabled'
 );
 
 })();
