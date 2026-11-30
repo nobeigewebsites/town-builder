@@ -1,0 +1,981 @@
+/* ==========================================
+   EVERHAVEN
+   TOUCHSCREEN INTERFACE V5
+   ========================================== */
+
+:root {
+
+    --eh16-cream: #fff9f2;
+    --eh16-white: #ffffff;
+    --eh16-pink: #efd0db;
+    --eh16-pink-dark: #bc7189;
+    --eh16-peach: #f5e4d6;
+    --eh16-text: #85465b;
+    --eh16-muted: #a37c86;
+    --eh16-border: #ead6d8;
+
+    --eh16-shadow:
+        0 8px 28px rgba(69,36,45,.13);
+
+}
+
+/* ==========================================
+   GENERAL TOUCH CONTROLS
+   ========================================== */
+
+#game.eh16 button {
+
+    -webkit-tap-highlight-color: transparent;
+
+    touch-action: manipulation;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+}
+
+#game.eh16 [hidden] {
+
+    display: none !important;
+
+}
+
+.eh16-icon {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 24px;
+
+    height: 24px;
+
+    flex-shrink: 0;
+
+}
+
+.eh16-icon svg {
+
+    width: 100%;
+
+    height: 100%;
+
+    fill: none;
+
+    stroke: currentColor;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+/* ==========================================
+   SIX BUTTON NAVIGATION
+   ========================================== */
+
+#game.eh16 .toolbar {
+
+    position: fixed !important;
+
+    bottom: max(12px,env(safe-area-inset-bottom)) !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(620px,calc(100vw - 20px)) !important;
+
+    max-width: none !important;
+
+    display: grid !important;
+
+    grid-template-columns: repeat(6,minmax(0,1fr));
+
+    gap: 4px !important;
+
+    padding: 6px !important;
+
+    border-radius: 22px !important;
+
+    border: 1px solid rgba(255,255,255,.8);
+
+    background: var(--eh16-cream) !important;
+
+    box-shadow: var(--eh16-shadow);
+
+    overflow: visible !important;
+
+    z-index: 110 !important;
+
+}
+
+.eh16-original-nav {
+
+    display: none !important;
+
+}
+
+#game.eh16 .toolbar .eh16-nav-button {
+
+    display: flex !important;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    width: 100%;
+
+    min-width: 0 !important;
+
+    min-height: 58px !important;
+
+    margin: 0 !important;
+
+    padding: 6px 2px !important;
+
+    background: transparent !important;
+
+    color: var(--eh16-text) !important;
+
+    border: 0 !important;
+
+    border-radius: 15px !important;
+
+    font-size: 11px !important;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    box-shadow: none !important;
+
+}
+
+#game.eh16 .toolbar .eh16-nav-button .eh16-icon {
+
+    width: 32px;
+
+    height: 32px;
+
+    padding: 6px;
+
+    border-radius: 11px;
+
+    background: var(--eh16-peach);
+
+}
+
+#game.eh16 .toolbar .eh16-nav-button.active {
+
+    background: var(--eh16-pink) !important;
+
+}
+
+#game.eh16 .toolbar .eh16-nav-button.active .eh16-icon {
+
+    background: var(--eh16-pink-dark);
+
+    color: white;
+
+}
+
+/* ==========================================
+   GROUPED MANAGEMENT MENUS
+   ========================================== */
+
+.eh16-group-menu {
+
+    position: fixed;
+
+    bottom: 90px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: min(500px,calc(100vw - 24px));
+
+    padding: 14px;
+
+    background: var(--eh16-cream);
+
+    border-radius: 20px;
+
+    border: 1px solid var(--eh16-border);
+
+    box-shadow: var(--eh16-shadow);
+
+    z-index: 120;
+
+    color: var(--eh16-text);
+
+}
+
+.eh16-group-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+}
+
+.eh16-group-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(3,minmax(0,1fr));
+
+    gap: 8px;
+
+}
+
+#game .eh16-group-card {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 84px;
+
+    padding: 10px 5px;
+
+    border: 1px solid var(--eh16-border);
+
+    border-radius: 15px;
+
+    background: white;
+
+    color: var(--eh16-text);
+
+    font-size: 12px;
+
+}
+
+#game .eh16-group-card .eh16-icon {
+
+    width: 32px;
+
+    height: 32px;
+
+    padding: 5px;
+
+    background: var(--eh16-pink);
+
+    border-radius: 10px;
+
+}
+
+/* ==========================================
+   BOTTOM CATALOGUE PANEL
+   ========================================== */
+
+#game.eh16 #side.eh16-catalogue-panel {
+
+    position: fixed !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    top: auto !important;
+
+    bottom: 90px !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(900px,calc(100vw - 24px)) !important;
+
+    max-width: none !important;
+
+    max-height: min(44dvh,370px) !important;
+
+    height: auto !important;
+
+    padding: 12px !important;
+
+    border-radius: 20px !important;
+
+    background: var(--eh16-cream) !important;
+
+    border: 1px solid var(--eh16-border) !important;
+
+    box-shadow: var(--eh16-shadow);
+
+    overflow-x: hidden !important;
+
+    overflow-y: auto !important;
+
+    z-index: 100 !important;
+
+}
+
+#game.eh16 #side.eh16-catalogue-panel .panel-title {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 8px;
+
+}
+
+#game.eh16 #panelTitle {
+
+    color: var(--eh16-text);
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+}
+
+#game.eh16 #closePanel,
+
+#game.eh16 .eh16-small-button {
+
+    min-width: 38px;
+
+    min-height: 38px;
+
+    padding: 5px;
+
+    background: var(--eh16-pink);
+
+    color: var(--eh16-text);
+
+    border: 0;
+
+    border-radius: 50%;
+
+}
+
+/* ==========================================
+   CATEGORY STRIP
+   ========================================== */
+
+.eh16-category-strip {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    overflow-x: auto;
+
+    overflow-y: hidden;
+
+    padding: 3px 0 8px;
+
+    scrollbar-width: thin;
+
+    touch-action: pan-x;
+
+    overscroll-behavior-x: contain;
+
+    -webkit-overflow-scrolling: touch;
+
+}
+
+#game.eh16 .eh16-category-button {
+
+    flex: 0 0 auto;
+
+    min-height: 40px;
+
+    padding: 8px 15px;
+
+    margin: 0;
+
+    border: 1px solid transparent;
+
+    border-radius: 13px;
+
+    background: var(--eh16-peach);
+
+    color: var(--eh16-text);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+
+}
+
+#game.eh16 .eh16-category-button.selected {
+
+    background: var(--eh16-pink);
+
+    border-color: var(--eh16-pink-dark);
+
+    outline: none;
+
+}
+
+/* ==========================================
+   VISUAL CAROUSELS
+   ========================================== */
+
+#game.eh16 .eh16-carousel {
+
+    display: flex !important;
+
+    flex-direction: row !important;
+
+    flex-wrap: nowrap !important;
+
+    align-items: stretch;
+
+    gap: 8px !important;
+
+    overflow-x: auto !important;
+
+    overflow-y: hidden !important;
+
+    width: 100% !important;
+
+    margin: 4px 0 8px !important;
+
+    padding: 4px 2px 9px !important;
+
+    scroll-snap-type: x proximity;
+
+    scrollbar-width: thin;
+
+    scrollbar-color: #d5a4b3 transparent;
+
+    touch-action: pan-x;
+
+    overscroll-behavior-x: contain;
+
+    -webkit-overflow-scrolling: touch;
+
+}
+
+#game.eh16 .eh16-carousel > button {
+
+    flex: 0 0 126px !important;
+
+    width: 126px !important;
+
+    min-width: 126px !important;
+
+    max-width: 126px !important;
+
+    min-height: 128px !important;
+
+    display: flex !important;
+
+    flex-direction: column !important;
+
+    justify-content: flex-start;
+
+    align-items: center;
+
+    gap: 4px;
+
+    padding: 6px !important;
+
+    margin: 0 !important;
+
+    background: white !important;
+
+    border: 1px solid var(--eh16-border) !important;
+
+    border-radius: 15px !important;
+
+    color: var(--eh16-text) !important;
+
+    font-size: 12px !important;
+
+    line-height: 1.3;
+
+    text-align: center;
+
+    white-space: normal !important;
+
+    scroll-snap-align: start;
+
+    box-shadow: 0 3px 8px rgba(95,58,65,.06);
+
+}
+
+#game.eh16 .eh16-carousel > button[hidden] {
+
+    display: none !important;
+
+}
+
+#game.eh16 .eh16-carousel > button.selected {
+
+    background: #fff2f6 !important;
+
+    border: 2px solid var(--eh16-pink-dark) !important;
+
+    outline: none;
+
+}
+
+.eh16-card-art {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 100%;
+
+    height: 78px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: #f6f1e8;
+
+    font-size: 36px;
+
+}
+
+.eh16-card-art img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+    user-select: none;
+
+}
+
+#game.eh16 .eh16-existing-card img,
+
+#game.eh16 .eh16-existing-card canvas {
+
+    max-width: 110px !important;
+
+    max-height: 86px !important;
+
+    object-fit: contain;
+
+}
+
+.eh16-card-name {
+
+    font-weight: 600;
+
+    min-height: 16px;
+
+}
+
+.eh16-card-price {
+
+    color: var(--eh16-muted);
+
+    font-size: 11px;
+
+}
+
+/* ==========================================
+   OPTIONAL SEARCH
+   ========================================== */
+
+#game.eh16 .eh16-search {
+
+    width: 100%;
+
+    min-height: 38px;
+
+    margin: 0 0 5px;
+
+    padding: 8px 12px;
+
+    background: #fffdf9;
+
+    color: var(--eh16-text);
+
+    border: 1px solid var(--eh16-border);
+
+    border-radius: 12px;
+
+    font-size: 14px;
+
+}
+
+/* ==========================================
+   TERRAIN BRUSH CONTROLS
+   ========================================== */
+
+.eh16-brush-row {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    padding: 4px 0;
+
+    color: var(--eh16-text);
+
+    font-size: 12px;
+
+}
+
+.eh16-brush-row strong {
+
+    margin-right: auto;
+
+}
+
+#game.eh16 .eh16-brush-button {
+
+    min-width: 44px;
+
+    min-height: 40px;
+
+    padding: 6px;
+
+    background: var(--eh16-peach);
+
+    border: 1px solid transparent;
+
+    color: var(--eh16-text);
+
+    border-radius: 11px;
+
+}
+
+#game.eh16 .eh16-brush-button.selected {
+
+    background: var(--eh16-pink);
+
+    border-color: var(--eh16-pink-dark);
+
+    outline: none;
+
+}
+
+/* ==========================================
+   GENERAL ACTION BUTTONS
+   ========================================== */
+
+#game.eh16 #side button:not(.eh16-category-button)
+:not(.eh16-visual-card)
+:not(.eh16-existing-card)
+:not(.eh16-brush-button) {
+
+    min-height: 40px;
+
+    border-radius: 11px;
+
+}
+
+#game.eh16 .eh16-action-button {
+
+    background: var(--eh16-peach);
+
+    color: var(--eh16-text);
+
+    border: 1px solid var(--eh16-border);
+
+}
+
+/* ==========================================
+   PLACEMENT MODE
+   ========================================== */
+
+#game.eh16.placing #side.eh16-placement-collapse {
+
+    display: none !important;
+
+}
+
+#game.eh16 #plan:not(.hidden) {
+
+    position: fixed !important;
+
+    top: auto !important;
+
+    bottom: 90px !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(580px,calc(100vw - 24px)) !important;
+
+    max-width: none !important;
+
+    padding: 12px !important;
+
+    background: var(--eh16-cream) !important;
+
+    color: var(--eh16-text) !important;
+
+    border: 1px solid var(--eh16-border);
+
+    border-radius: 18px !important;
+
+    box-shadow: var(--eh16-shadow);
+
+    z-index: 125 !important;
+
+}
+
+#game.eh16 #plan .row {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    justify-content: center;
+
+}
+
+#game.eh16 #planText {
+
+    flex: 1 0 100%;
+
+    text-align: center;
+
+    font-size: 12px;
+
+    margin-bottom: 4px;
+
+}
+
+#game.eh16 #plan button {
+
+    min-height: 44px;
+
+    flex: 1;
+
+    border-radius: 12px;
+
+    padding: 8px;
+
+    font-size: 12px;
+
+}
+
+#game.eh16 #confirm {
+
+    background: #a8c99b !important;
+
+    color: #355d36 !important;
+
+}
+
+#game.eh16 #cancel {
+
+    background: #efd0d6 !important;
+
+    color: #8c4056 !important;
+
+}
+
+/* ==========================================
+   MAP CAMERA CONTROLS
+   ========================================== */
+
+#game.eh16 .camera {
+
+    bottom: 100px !important;
+
+    right: 12px !important;
+
+    z-index: 90;
+
+}
+
+#game.eh16 .camera button {
+
+    min-width: 44px;
+
+    min-height: 44px;
+
+    background: var(--eh16-cream);
+
+    color: var(--eh16-text);
+
+    border-radius: 13px;
+
+}
+
+#game.eh16 #map {
+
+    touch-action: none;
+
+    overscroll-behavior: none;
+
+}
+
+/* ==========================================
+   SMALL TOUCHSCREEN LAYOUT
+   ========================================== */
+
+@media(max-width:600px) {
+
+    #game.eh16 .toolbar {
+
+        bottom: max(6px,env(safe-area-inset-bottom)) !important;
+
+        width: calc(100vw - 12px) !important;
+
+        gap: 2px !important;
+
+        padding: 4px !important;
+
+        border-radius: 17px !important;
+
+    }
+
+    #game.eh16 .toolbar .eh16-nav-button {
+
+        font-size: 9px !important;
+
+        min-height: 54px !important;
+
+    }
+
+    #game.eh16 .toolbar .eh16-nav-button .eh16-icon {
+
+        width: 29px;
+
+        height: 29px;
+
+    }
+
+    #game.eh16 #side.eh16-catalogue-panel {
+
+        bottom: 76px !important;
+
+        width: calc(100vw - 12px) !important;
+
+        max-height: 43dvh !important;
+
+        padding: 9px !important;
+
+        border-radius: 17px !important;
+
+    }
+
+    #game.eh16 .eh16-carousel > button {
+
+        flex-basis: 106px !important;
+
+        width: 106px !important;
+
+        min-width: 106px !important;
+
+        max-width: 106px !important;
+
+        min-height: 112px !important;
+
+    }
+
+    .eh16-card-art {
+
+        height: 64px;
+
+    }
+
+    #game.eh16 #plan:not(.hidden) {
+
+        bottom: 76px !important;
+
+    }
+
+    .eh16-group-menu {
+
+        bottom: 76px;
+
+    }
+
+    #game.eh16 .camera {
+
+        bottom: 85px !important;
+
+    }
+
+}
+
+/* ==========================================
+   LANDSCAPE PHONE ORIENTATION
+   ========================================== */
+
+@media(max-height:500px) and (orientation:landscape) {
+
+    #game.eh16 #side.eh16-catalogue-panel {
+
+        max-height: 48dvh !important;
+
+    }
+
+    #game.eh16 .eh16-carousel > button {
+
+        min-height: 100px !important;
+
+    }
+
+    .eh16-card-art {
+
+        height: 56px;
+
+    }
+
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media(prefers-reduced-motion:reduce) {
+
+    #game.eh16 * {
+
+        scroll-behavior: auto !important;
+
+        transition: none !important;
+
+        animation: none !important;
+
+    }
+
+}
