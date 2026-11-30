@@ -1,0 +1,908 @@
+/* ==========================================
+   EVERHAVEN
+   GAMEPLAY INTERFACE V6
+   FULL SCREEN WORLD
+   ========================================== */
+
+:root {
+
+    --eh17-panel: #fffaf4;
+
+    --eh17-pink: #efd0dc;
+
+    --eh17-accent: #bd7890;
+
+    --eh17-text: #78475a;
+
+    --eh17-border: #ead7dc;
+
+    --eh17-nav-height: 78px;
+
+    --eh17-shadow:
+        0 5px 24px rgba(58,35,43,.15);
+
+}
+
+/* ==========================================
+   FULL SCREEN GAME WORLD
+   ========================================== */
+
+#game.eh17:not(.hidden) {
+
+    position: fixed !important;
+
+    inset: 0 !important;
+
+    width: 100% !important;
+
+    height: 100dvh !important;
+
+    overflow: hidden !important;
+
+    background: #8eaf76;
+
+}
+
+#game.eh17 #gameLayout {
+
+    position: absolute !important;
+
+    inset: 0 !important;
+
+    display: block !important;
+
+    width: 100% !important;
+
+    height: 100% !important;
+
+    min-height: 0 !important;
+
+    padding: 0 !important;
+
+    margin: 0 !important;
+
+}
+
+#game.eh17 .map-wrap {
+
+    position: absolute !important;
+
+    inset: 0 !important;
+
+    width: 100% !important;
+
+    height: 100% !important;
+
+    min-height: 0 !important;
+
+    overflow: hidden !important;
+
+}
+
+#game.eh17 #map {
+
+    display: block !important;
+
+    width: 100% !important;
+
+    height: 100% !important;
+
+    min-height: 0 !important;
+
+    touch-action: none;
+
+    cursor: grab;
+
+}
+
+#game.eh17 #map:active {
+
+    cursor: grabbing;
+
+}
+
+#game.eh17.placing #map {
+
+    cursor: crosshair;
+
+}
+
+/* ==========================================
+   COMPACT FLOATING INFORMATION BAR
+   ========================================== */
+
+#game.eh17 .topbar {
+
+    position: absolute !important;
+
+    top: 10px !important;
+
+    left: 12px !important;
+
+    right: 12px !important;
+
+    width: auto !important;
+
+    display: flex !important;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    padding: 8px 12px !important;
+
+    margin: 0 !important;
+
+    background: rgba(255,250,244,.96) !important;
+
+    color: var(--eh17-text) !important;
+
+    border: 1px solid var(--eh17-border) !important;
+
+    border-radius: 17px !important;
+
+    box-shadow: var(--eh17-shadow);
+
+    z-index: 130 !important;
+
+}
+
+#game.eh17 .topbar > .row {
+
+    display: flex !important;
+
+    align-items: center;
+
+    flex-wrap: nowrap;
+
+    gap: 6px;
+
+    min-width: 0;
+
+}
+
+#game.eh17 #gameName {
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    color: var(--eh17-text);
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    max-width: 180px;
+
+}
+
+#game.eh17 .topbar button {
+
+    min-height: 34px !important;
+
+    min-width: 34px !important;
+
+    padding: 5px 8px !important;
+
+    margin: 0 !important;
+
+    background: #f4e4dd !important;
+
+    color: var(--eh17-text) !important;
+
+    border: 0 !important;
+
+    border-radius: 10px !important;
+
+    font-size: 11px !important;
+
+}
+
+#game.eh17 .topbar button.selected {
+
+    background: var(--eh17-pink) !important;
+
+    outline: 1px solid var(--eh17-accent);
+
+}
+
+.eh17-time-controls {
+
+    display: flex;
+
+    gap: 3px;
+
+}
+
+#game.eh17 #stats {
+
+    flex: 1;
+
+    display: flex !important;
+
+    flex-wrap: nowrap !important;
+
+    gap: 5px !important;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+
+}
+
+#game.eh17 #stats::-webkit-scrollbar {
+
+    display: none;
+
+}
+
+#game.eh17 #stats .stat {
+
+    flex: 0 0 auto;
+
+    min-width: 64px !important;
+
+    padding: 5px 9px !important;
+
+    margin: 0 !important;
+
+    background: #f5e8df !important;
+
+    border: 0 !important;
+
+    border-radius: 10px !important;
+
+    color: #987785 !important;
+
+    font-size: 10px !important;
+
+}
+
+#game.eh17 #stats .stat strong {
+
+    margin-top: 2px !important;
+
+    color: var(--eh17-text) !important;
+
+    font-size: 14px !important;
+
+    white-space: nowrap;
+
+}
+
+/* ==========================================
+   EIGHT SECTION NAVIGATION
+   ========================================== */
+
+#game.eh17 .toolbar {
+
+    position: fixed !important;
+
+    bottom: max(10px,env(safe-area-inset-bottom)) !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    width: min(760px,calc(100vw - 24px)) !important;
+
+    transform: translateX(-50%) !important;
+
+    display: grid !important;
+
+    grid-template-columns: repeat(8,minmax(0,1fr)) !important;
+
+    gap: 4px !important;
+
+    padding: 6px !important;
+
+    border-radius: 20px !important;
+
+    background: var(--eh17-panel) !important;
+
+    box-shadow: var(--eh17-shadow);
+
+    z-index: 150 !important;
+
+}
+
+#game.eh17 .toolbar .eh16-nav-button {
+
+    min-height: 60px !important;
+
+    min-width: 0 !important;
+
+    padding: 4px 2px !important;
+
+    font-size: 11px !important;
+
+    border-radius: 13px !important;
+
+}
+
+#game.eh17 .toolbar .eh16-nav-button.active {
+
+    background: var(--eh17-pink) !important;
+
+}
+
+/* ==========================================
+   PERMANENT RIGHT HAND CAMERA
+   ========================================== */
+
+#game.eh17 .camera {
+
+    position: fixed !important;
+
+    top: 50% !important;
+
+    bottom: auto !important;
+
+    left: auto !important;
+
+    right: 12px !important;
+
+    transform: translateY(-50%) !important;
+
+    display: flex !important;
+
+    flex-direction: column !important;
+
+    gap: 7px !important;
+
+    padding: 0 !important;
+
+    z-index: 140 !important;
+
+}
+
+#game.eh17 .camera button {
+
+    width: 46px !important;
+
+    height: 46px !important;
+
+    min-width: 46px !important;
+
+    min-height: 46px !important;
+
+    padding: 0 !important;
+
+    margin: 0 !important;
+
+    border-radius: 14px !important;
+
+    border: 1px solid var(--eh17-border) !important;
+
+    background: var(--eh17-panel) !important;
+
+    color: var(--eh17-text) !important;
+
+    font-size: 23px !important;
+
+    font-weight: 600;
+
+    box-shadow: var(--eh17-shadow);
+
+}
+
+/* ==========================================
+   FLOATING NOTIFICATIONS
+   ========================================== */
+
+#game.eh17 #notice {
+
+    position: fixed !important;
+
+    top: auto !important;
+
+    bottom: 100px !important;
+
+    left: 12px !important;
+
+    right: auto !important;
+
+    width: fit-content !important;
+
+    max-width: min(350px,calc(100vw - 90px));
+
+    min-height: 0 !important;
+
+    padding: 7px 11px !important;
+
+    margin: 0 !important;
+
+    border-radius: 10px !important;
+
+    background: rgba(255,250,244,.94) !important;
+
+    color: var(--eh17-text) !important;
+
+    font-size: 11px !important;
+
+    pointer-events: none;
+
+    box-shadow: var(--eh17-shadow);
+
+    z-index: 80 !important;
+
+}
+
+#game.eh17 #notice.bad {
+
+    background: #ffe5e5 !important;
+
+    color: #a13c47 !important;
+
+}
+
+/* ==========================================
+   UNIFIED FLOATING PANELS
+   ========================================== */
+
+#game.eh17 #side:not(.hidden) {
+
+    position: fixed !important;
+
+    top: auto !important;
+
+    bottom: 94px !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(780px,calc(100vw - 120px)) !important;
+
+    max-width: none !important;
+
+    max-height: 55dvh !important;
+
+    height: auto !important;
+
+    padding: 13px !important;
+
+    background: var(--eh17-panel) !important;
+
+    color: var(--eh17-text) !important;
+
+    border: 1px solid var(--eh17-border) !important;
+
+    border-radius: 20px !important;
+
+    box-shadow: var(--eh17-shadow);
+
+    overflow-y: auto !important;
+
+    overflow-x: hidden !important;
+
+    z-index: 110 !important;
+
+}
+
+#game.eh17 #side.eh16-catalogue-panel {
+
+    max-height: 43dvh !important;
+
+}
+
+#game.eh17 #side h2,
+
+#game.eh17 #side h3 {
+
+    color: var(--eh17-text) !important;
+
+}
+
+#game.eh17 #side .box {
+
+    background: #fff !important;
+
+    color: var(--eh17-text) !important;
+
+    border: 1px solid var(--eh17-border) !important;
+
+    border-radius: 14px !important;
+
+}
+
+#game.eh17 #side .muted,
+
+#game.eh17 #side label {
+
+    color: #987785 !important;
+
+}
+
+#game.eh17 #side input,
+
+#game.eh17 #side select {
+
+    background: white !important;
+
+    color: var(--eh17-text) !important;
+
+    border: 1px solid var(--eh17-border) !important;
+
+}
+
+#game.eh17 #side td,
+
+#game.eh17 #side th {
+
+    border-color: var(--eh17-border) !important;
+
+}
+
+#game.eh17 #side .bar {
+
+    background: #f2e4e8 !important;
+
+}
+
+#game.eh17 #side .fill {
+
+    background: #9dbf8d !important;
+
+}
+
+/* ==========================================
+   TRANSPORT SERVICES PANEL
+   ========================================== */
+
+.eh17-custom-panel {
+
+    position: fixed;
+
+    bottom: 94px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: min(780px,calc(100vw - 120px));
+
+    max-height: 45dvh;
+
+    padding: 13px;
+
+    overflow-y: auto;
+
+    background: var(--eh17-panel);
+
+    color: var(--eh17-text);
+
+    border: 1px solid var(--eh17-border);
+
+    border-radius: 20px;
+
+    box-shadow: var(--eh17-shadow);
+
+    z-index: 135;
+
+}
+
+.eh17-panel-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    font-size: 16px;
+
+}
+
+#game.eh17 .eh17-close {
+
+    min-width: 36px;
+
+    min-height: 36px;
+
+    padding: 4px;
+
+    background: var(--eh17-pink);
+
+    color: var(--eh17-text);
+
+    border: 0;
+
+    border-radius: 50%;
+
+}
+
+.eh17-building-art {
+
+    width: 100%;
+
+    height: 84px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    overflow: hidden;
+
+}
+
+.eh17-building-art img,
+
+.eh17-building-art canvas {
+
+    max-width: 100% !important;
+
+    max-height: 84px !important;
+
+    object-fit: contain;
+
+}
+
+.eh17-empty {
+
+    padding: 12px;
+
+    color: #987785;
+
+    font-size: 13px;
+
+}
+
+#game.eh17 .eh17-secondary {
+
+    min-height: 40px;
+
+    padding: 7px 12px;
+
+    border: 1px solid var(--eh17-border);
+
+    border-radius: 11px;
+
+    background: #f4e4dd;
+
+    color: var(--eh17-text);
+
+}
+
+/* ==========================================
+   PLACEMENT CONTROLS
+   ========================================== */
+
+#game.eh17.placing #side.eh16-placement-collapse {
+
+    display: none !important;
+
+}
+
+#game.eh17 #plan:not(.hidden) {
+
+    position: fixed !important;
+
+    bottom: 94px !important;
+
+    left: 50% !important;
+
+    right: auto !important;
+
+    top: auto !important;
+
+    width: min(560px,calc(100vw - 120px)) !important;
+
+    transform: translateX(-50%) !important;
+
+    border-radius: 17px !important;
+
+    background: var(--eh17-panel) !important;
+
+    box-shadow: var(--eh17-shadow);
+
+    z-index: 145 !important;
+
+}
+
+#game.eh17 #plan button {
+
+    min-height: 44px !important;
+
+}
+
+#game.eh17 .eh16-group-menu {
+
+    bottom: 94px !important;
+
+    z-index: 145 !important;
+
+}
+
+/* ==========================================
+   PHONE PORTRAIT
+   ========================================== */
+
+@media(max-width:600px) {
+
+    #game.eh17 .topbar {
+
+        top: 5px !important;
+
+        left: 6px !important;
+
+        right: 6px !important;
+
+        padding: 6px !important;
+
+        gap: 5px;
+
+    }
+
+    #game.eh17 .topbar > .row {
+
+        width: 100%;
+
+    }
+
+    #game.eh17 #gameName {
+
+        flex: 1;
+
+        max-width: none;
+
+        font-size: 14px;
+
+    }
+
+    #game.eh17 #stats {
+
+        flex: 1 0 100%;
+
+    }
+
+    #game.eh17 .toolbar {
+
+        width: calc(100vw - 12px) !important;
+
+        grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+
+        gap: 3px !important;
+
+        padding: 4px !important;
+
+        bottom: 6px !important;
+
+    }
+
+    #game.eh17 .toolbar .eh16-nav-button {
+
+        min-height: 45px !important;
+
+        font-size: 10px !important;
+
+        gap: 2px !important;
+
+    }
+
+    #game.eh17 .toolbar .eh16-icon {
+
+        width: 25px !important;
+
+        height: 25px !important;
+
+        padding: 4px !important;
+
+    }
+
+    #game.eh17 #side:not(.hidden),
+
+    #game.eh17 #plan:not(.hidden),
+
+    #game.eh17 .eh17-custom-panel,
+
+    #game.eh17 .eh16-group-menu {
+
+        bottom: 114px !important;
+
+        width: calc(100vw - 12px) !important;
+
+        padding: 9px !important;
+
+    }
+
+    #game.eh17 #side.eh16-catalogue-panel {
+
+        max-height: 40dvh !important;
+
+    }
+
+    #game.eh17 #notice {
+
+        bottom: 120px !important;
+
+        left: 6px !important;
+
+    }
+
+    #game.eh17 .camera {
+
+        right: 7px !important;
+
+        top: 42% !important;
+
+    }
+
+    #game.eh17 .camera button {
+
+        width: 42px !important;
+
+        height: 42px !important;
+
+        min-width: 42px !important;
+
+        min-height: 42px !important;
+
+    }
+
+}
+
+/* ==========================================
+   PHONE LANDSCAPE
+   ========================================== */
+
+@media(max-height:500px) and (orientation:landscape) {
+
+    #game.eh17 .toolbar {
+
+        grid-template-columns: repeat(8,minmax(0,1fr)) !important;
+
+        width: min(650px,calc(100vw - 100px)) !important;
+
+    }
+
+    #game.eh17 .toolbar .eh16-nav-button {
+
+        min-height: 45px !important;
+
+        font-size: 10px !important;
+
+    }
+
+    #game.eh17 #side:not(.hidden),
+
+    #game.eh17 #plan:not(.hidden),
+
+    #game.eh17 .eh17-custom-panel,
+
+    #game.eh17 .eh16-group-menu {
+
+        bottom: 72px !important;
+
+        max-height: 48dvh !important;
+
+    }
+
+    #game.eh17 .topbar {
+
+        padding: 5px 8px !important;
+
+    }
+
+    #game.eh17 #notice {
+
+        bottom: 76px !important;
+
+    }
+
+}
