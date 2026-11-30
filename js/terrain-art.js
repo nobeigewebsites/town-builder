@@ -1,36 +1,35 @@
 /* ==========================================
    EVERHAVEN
-   NATURAL WORLD RENDERER V5
-   Textured terrain and natural shorelines
+   NATURAL WORLD RENDERER V6
+   Textured world at every zoom level
    ========================================== */
 
 (() => {
 
 'use strict';
 
-if (typeof TownRenderer === 'undefined') {
-    console.error('Everhaven: Renderer missing');
+if(typeof TownRenderer === 'undefined') {
+    console.error('Everhaven: renderer missing');
     return;
 }
 
 const R = TownRenderer.prototype;
 
+const ROOT = './v2/terrain/';
 const CHUNK = 16;
-const RESOLUTION = 48;
-const MAX_CACHE = 96;
+const DETAIL = 48;
+const OVERVIEW = 8;
+const MAX_CHUNKS = 48;
 
-const cache = new WeakMap();
+const worlds = new WeakMap();
 const renderers = new Set();
-
 const textures = {};
 
-let textureVersion = 0;
+let version = 0;
 
 /* ==========================================
-   ARTWORK REGISTRY
+   TEXTURE REGISTRY
    ========================================== */
-
-const ROOT = './v2/terrain/';
 
 const FILES = {
 
@@ -64,162 +63,207 @@ const FILES = {
 
 const COLORS = {
 
-    grassLush: '#83AC46',
-    grassMeadow: '#91B451',
-    grassDry: '#B4B36A',
-    grassWildflower: '#8DB04F',
-    grassWoodland: '#6F7841',
-    grassShort: '#8AB54D',
+    grassLush: '#83a94e',
+    grassMeadow: '#96b45e',
+    grassDry: '#b5b16e',
+    grassWildflower: '#90ad55',
+    grassWoodland: '#697f43',
+    grassShort: '#88b052',
 
-    waterDeep: '#267FA9',
-    waterStandard: '#39A5BB',
-    waterShallow: '#86D3C7',
-    waterPond: '#428F87',
+    waterDeep: '#287fa3',
+    waterStandard: '#399eaf',
+    waterShallow: '#80cfc2',
+    waterPond: '#438f86',
 
-    beachSand: '#E6CE94',
-    riverbankGrass: '#91B45D',
-    riverbankSand: '#D8C38E',
-    lakeshoreRocky: '#A5A18C',
+    beachSand: '#e6ce99',
+    riverbankGrass: '#91ae64',
+    riverbankSand: '#d9c493',
+    lakeshoreRocky: '#a5a18e',
 
-    farmlandPloughed: '#93613B',
-    soilFertile: '#98734B',
-    mudDamp: '#82694B',
-    gravelPath: '#BDB29B',
-    sandBeach: '#E8D2A0',
-    sandInland: '#DCC18C',
-    stoneCobbles: '#B2A99B',
-    pavingFlagstone: '#C4B9A5'
+    farmlandPloughed: '#92623c',
+    soilFertile: '#98734b',
+    mudDamp: '#82694b',
+    gravelPath: '#bdb29b',
+    sandBeach: '#e8d2a0',
+    sandInland: '#dcc18c',
+    stoneCobbles: '#b2a99b',
+    pavingFlagstone: '#c4b9a5'
 
 };
 
 /* ==========================================
-   LOAD TEXTURES
+   LOAD AND PREPARE ARTWORK
    ========================================== */
 
-for (const [name, path] of Object.entries(FILES)) {
-
-    const image = new Image();
-
-    image.onload = () => {
-
-        textures[name] = prepareTexture(image);
-
-        textureVersion++;
-
-        for (const renderer of renderers) {
-            renderer.invalidate();
-        }
-
-    };
-
-    image.onerror = () => {
-
-        console.warn(
-            'Everhaven: Missing terrain artwork',
-            path
-        );
-
-    };
-
-    image.src = ROOT + path;
-
-}
-
-/* Feather opposite edges to reduce seams */
-
-function prepareTexture(image) {
-
-    const size = 256;
+function canvasOf(w,h) {
 
     const canvas = document.createElement('canvas');
 
-    canvas.width = size;
-    canvas.height = size;
-
-    const ctx = canvas.getContext('2d');
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    ctx.drawImage(
-        image,
-        0, 0,
-        size, size
-    );
-
-    const data = ctx.getImageData(
-        0, 0, size, size
-    );
-
-    const p = data.data;
-
-    const feather = 12;
-
-    for (let y = 0; y < size; y++) {
-
-        for (let x = 0; x < feather; x++) {
-
-            const a = (y * size + x) * 4;
-
-            const b = (
-                y * size + size - 1 - x
-            ) * 4;
-
-            const amount =
-                .5 * (1 - x / feather);
-
-            for (let c = 0; c < 3; c++) {
-
-                const av = p[a+c];
-                const bv = p[b+c];
-
-                p[a+c] =
-                    av + (bv-av)*amount;
-
-                p[b+c] =
-                    bv + (av-bv)*amount;
-
-            }
-
-        }
-
-    }
-
-    for (let x = 0; x < size; x++) {
-
-        for (let y = 0; y < feather; y++) {
-
-            const a = (y * size + x) * 4;
-
-            const b = (
-                (size-1-y)*size+x
-            ) * 4;
-
-            const amount =
-                .5 * (1-y/feather);
-
-            for (let c = 0; c < 3; c++) {
-
-                const av = p[a+c];
-                const bv = p[b+c];
-
-                p[a+c] =
-                    av+(bv-av)*amount;
-
-                p[b+c] =
-                    bv+(av-bv)*amount;
-
-            }
-
-        }
-
-    }
-
-    ctx.putImageData(data,0,0);
+    canvas.width = w;
+    canvas.height = h;
 
     return canvas;
 
 }
+
+function prepare(image) {
+
+    const size = 256;
+
+    const canvas = canvasOf(size,size);
+    const ctx = canvas.getContext('2d');
+
+    ctx.drawImage(image,0,0,size,size);
+
+    const imageData = ctx.getImageData(
+        0,0,size,size
+    );
+
+    const data = imageData.data;
+
+    const feather = 16;
+
+    function blend(a,b,f) {
+
+        for(let c=0;c<4;c++) {
+
+            const av = data[a+c];
+            const bv = data[b+c];
+
+            data[a+c] = av+(bv-av)*f;
+            data[b+c] = bv+(av-bv)*f;
+
+        }
+
+    }
+
+    for(let y=0;y<size;y++) {
+
+        for(let x=0;x<feather;x++) {
+
+            blend(
+
+                (y*size+x)*4,
+
+                (y*size+size-1-x)*4,
+
+                .5*(1-x/feather)
+
+            );
+
+        }
+
+    }
+
+    for(let x=0;x<size;x++) {
+
+        for(let y=0;y<feather;y++) {
+
+            blend(
+
+                (y*size+x)*4,
+
+                ((size-1-y)*size+x)*4,
+
+                .5*(1-y/feather)
+
+            );
+
+        }
+
+    }
+
+    ctx.putImageData(imageData,0,0);
+
+    return canvas;
+
+}
+
+const loaded = [];
+const missing = [];
+
+Promise.all(
+
+    Object.entries(FILES).map(([name,path]) =>
+
+        new Promise(resolve => {
+
+            const image = new Image();
+
+            image.onload = () => {
+
+                try {
+
+                    textures[name] = prepare(image);
+                    loaded.push(name);
+
+                } catch(error) {
+
+                    missing.push(name);
+                    console.error(name,error);
+
+                }
+
+                resolve();
+
+            };
+
+            image.onerror = () => {
+
+                missing.push(name);
+
+                console.warn(
+                    'Missing texture:',
+                    ROOT+path
+                );
+
+                resolve();
+
+            };
+
+            image.src = ROOT+path;
+
+        })
+
+    )
+
+).then(() => {
+
+    version++;
+
+    console.info(
+
+        'Everhaven textures loaded:',
+
+        loaded.length+'/'+Object.keys(FILES).length
+
+    );
+
+    for(const renderer of renderers) {
+        renderer.invalidate();
+    }
+
+});
+
+/* ==========================================
+   ARTWORK DIAGNOSTICS
+   ========================================== */
+
+window.EverhavenTerrain = {
+
+    status() {
+
+        return {
+
+            loaded: [...loaded],
+            missing: [...missing],
+            expected: Object.keys(FILES).length
+
+        };
+
+    }
+
+};
 
 /* ==========================================
    WORLD HELPERS
@@ -227,16 +271,16 @@ function prepareTexture(image) {
 
 function clamp(n,min,max) {
 
-    return Math.max(
-        min,Math.min(max,n)
-    );
+    return Math.max(min,Math.min(max,n));
 
 }
 
 function hash(x,y) {
 
     let n =
+
         Math.imul(x+173,374761393) ^
+
         Math.imul(y+491,668265263);
 
     n = Math.imul(
@@ -244,90 +288,91 @@ function hash(x,y) {
         1274126177
     );
 
-    return (
-        (n^(n>>>16))>>>0
-    ) / 4294967295;
+    return ((n^(n>>>16))>>>0)/4294967295;
 
 }
 
-function surfaceAt(t,x,y) {
+function smooth(n) {
 
-    x = clamp(
-        Math.floor(x),
-        0,t.width-1
+    n = clamp(n,0,1);
+
+    return n*n*(3-2*n);
+
+}
+
+function noise(x,y) {
+
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+
+    const fx = smooth(x-ix);
+    const fy = smooth(y-iy);
+
+    const a = hash(ix,iy);
+    const b = hash(ix+1,iy);
+    const c = hash(ix,iy+1);
+    const d = hash(ix+1,iy+1);
+
+    const top = a+(b-a)*fx;
+    const bottom = c+(d-c)*fx;
+
+    return top+(bottom-top)*fy;
+
+}
+
+function surface(t,x,y) {
+
+    return t.getTerrain(
+
+        clamp(Math.floor(x),0,t.width-1),
+
+        clamp(Math.floor(y),0,t.height-1)
+
     );
 
-    y = clamp(
-        Math.floor(y),
-        0,t.height-1
-    );
-
-    return t.getTerrain(x,y);
-
 }
 
-function isWater(t,x,y) {
+function water(t,x,y) {
 
-    return surfaceAt(t,x,y)==='water';
-
-}
-
-function waterDistance(t,x,y) {
-
-    let nearest = 4;
-
-    for(let dy=-3;dy<=3;dy++) {
-
-        for(let dx=-3;dx<=3;dx++) {
-
-            if(!isWater(t,x+dx,y+dy)) {
-
-                nearest = Math.min(
-                    nearest,
-                    Math.hypot(dx,dy)
-                );
-
-            }
-
-        }
-
-    }
-
-    return nearest;
+    return surface(t,x,y)==='water';
 
 }
 
 /* ==========================================
-   TEXTURE SELECTION
+   SELECT TERRAIN MATERIAL
    ========================================== */
 
-function chooseTexture(t,x,y) {
+function material(t,x,y) {
 
-    const surface = surfaceAt(t,x,y);
+    switch(surface(t,x,y)) {
 
-    const region = hash(
-        Math.floor(x/9),
-        Math.floor(y/9)
-    );
+        case 'water':
 
-    switch(surface) {
+            for(let dy=-1;dy<=1;dy++) {
 
-        case 'water': {
+                for(let dx=-1;dx<=1;dx++) {
 
-            const distance =
-                waterDistance(t,x,y);
+                    if(!water(t,x+dx,y+dy)) {
+                        return 'waterShallow';
+                    }
 
-            if(distance<=1) {
-                return 'waterShallow';
+                }
+
             }
 
-            if(distance>=3) {
-                return 'waterDeep';
+            for(let dy=-2;dy<=2;dy++) {
+
+                for(let dx=-2;dx<=2;dx++) {
+
+                    if(!water(t,x+dx,y+dy)) {
+                        return 'waterStandard';
+                    }
+
+                }
+
             }
 
-            return 'waterStandard';
-
-        }
+            return 'waterDeep';
 
         case 'soil':
             return 'soilFertile';
@@ -341,21 +386,7 @@ function chooseTexture(t,x,y) {
         case 'paving':
             return 'pavingFlagstone';
 
-        case 'grass':
         default:
-
-            if(region>.92) {
-                return 'grassWildflower';
-            }
-
-            if(region>.72) {
-                return 'grassMeadow';
-            }
-
-            if(region<.12) {
-                return 'grassShort';
-            }
-
             return 'grassLush';
 
     }
@@ -363,55 +394,64 @@ function chooseTexture(t,x,y) {
 }
 
 /* ==========================================
-   DRAW REPEATING TEXTURES
+   REPEATING TEXTURES
    ========================================== */
 
-function paintTexture(
-    ctx,name,x,y,w,h,worldX,worldY
-) {
+function fillTexture(
 
-    const texture = textures[name];
+    ctx,name,
+
+    x,y,w,h,
+
+    resolution,
+
+    originX=0,
+    originY=0,
+
+    alpha=1
+
+) {
 
     ctx.save();
 
-    if(!texture) {
+    ctx.globalAlpha = alpha;
 
-        ctx.fillStyle =
-            COLORS[name] || '#83AC46';
+    const texture = textures[name];
 
-        ctx.fillRect(x,y,w,h);
+    if(texture) {
 
-        ctx.restore();
-
-        return;
-
-    }
-
-    const pattern =
-        ctx.createPattern(texture,'repeat');
-
-    if(pattern) {
-
-        const scale =
-            (RESOLUTION*4)/256;
-
-        const matrix = new DOMMatrix();
-
-        matrix.translateSelf(
-            -worldX*RESOLUTION,
-            -worldY*RESOLUTION
+        const pattern = ctx.createPattern(
+            texture,'repeat'
         );
 
-        matrix.scaleSelf(scale,scale);
+        if(pattern) {
 
-        pattern.setTransform(matrix);
+            const scale =
+                resolution*5/256;
 
-        ctx.fillStyle = pattern;
+            const matrix = new DOMMatrix();
+
+            matrix.translateSelf(
+                -originX*resolution,
+                -originY*resolution
+            );
+
+            matrix.scaleSelf(scale,scale);
+
+            pattern.setTransform(matrix);
+
+            ctx.fillStyle = pattern;
+
+        } else {
+
+            ctx.fillStyle = COLORS[name];
+
+        }
 
     } else {
 
         ctx.fillStyle =
-            COLORS[name] || '#83AC46';
+            COLORS[name] || COLORS.grassLush;
 
     }
 
@@ -422,253 +462,186 @@ function paintTexture(
 }
 
 /* ==========================================
-   NATURAL TRANSITIONS
+   NATURAL GRASS VARIATION
    ========================================== */
 
-function blendEdge(
-    ctx,name,x,y,direction,worldX,worldY
+function grassDetails(
+
+    ctx,x,y,wx,wy,resolution,ox,oy
+
 ) {
 
-    const size = RESOLUTION;
-
-    const width = size*.30;
-
-    const strip = document.createElement('canvas');
-
-    strip.width = size;
-    strip.height = size;
-
-    const sc = strip.getContext('2d');
-
-    paintTexture(
-        sc,name,
-        0,0,size,size,
-        worldX,worldY
+    const meadow = noise(
+        wx*.085,wy*.085
     );
 
-    let gradient;
+    const flowers = noise(
+        wx*.14+91,wy*.14+47
+    );
 
-    switch(direction) {
+    if(meadow>.45) {
 
-        case 'left':
+        fillTexture(
 
-            gradient =
-                sc.createLinearGradient(
-                    0,0,width,0
-                );
+            ctx,'grassMeadow',
 
-            break;
+            x,y,resolution,resolution,
 
-        case 'right':
+            resolution,ox,oy,
 
-            gradient =
-                sc.createLinearGradient(
-                    size,0,size-width,0
-                );
+            smooth((meadow-.45)/.45)*.65
 
-            break;
-
-        case 'top':
-
-            gradient =
-                sc.createLinearGradient(
-                    0,0,0,width
-                );
-
-            break;
-
-        default:
-
-            gradient =
-                sc.createLinearGradient(
-                    0,size,0,size-width
-                );
+        );
 
     }
 
-    gradient.addColorStop(
-        0,'rgba(0,0,0,.55)'
-    );
+    if(flowers>.72) {
 
-    gradient.addColorStop(
-        1,'rgba(0,0,0,0)'
-    );
+        fillTexture(
 
-    sc.globalCompositeOperation =
-        'destination-in';
+            ctx,'grassWildflower',
 
-    sc.fillStyle = gradient;
+            x,y,resolution,resolution,
 
-    sc.fillRect(0,0,size,size);
+            resolution,ox,oy,
 
-    ctx.drawImage(strip,x,y);
+            smooth((flowers-.72)/.28)*.5
+
+        );
+
+    }
 
 }
 
 /* ==========================================
-   SHORELINES
+   SOFT WATER EDGES
    ========================================== */
 
-function drawShoreline(ctx,t,wx,wy,x,y) {
+function shoreline(
 
-    if(!isWater(t,wx,wy)) return;
+    ctx,t,wx,wy,x,y,resolution
 
-    const size = RESOLUTION;
+) {
 
-    const bankWidth = size*.22;
+    if(!water(t,wx,wy)) return;
+
+    const s = resolution;
+
+    const depth = s*.6;
 
     const edges = [
 
-        [-1,0,'left'],
-        [1,0,'right'],
-        [0,-1,'top'],
-        [0,1,'bottom']
+        [-1,0,x,y,x+depth,y],
+
+        [1,0,x+s,y,x+s-depth,y],
+
+        [0,-1,x,y,x,y+depth],
+
+        [0,1,x,y+s,x,y+s-depth]
 
     ];
 
-    for(const [dx,dy,edge] of edges) {
+    for(const [dx,dy,x1,y1,x2,y2] of edges) {
 
-        if(isWater(t,wx+dx,wy+dy)) {
+        if(water(t,wx+dx,wy+dy)) {
             continue;
         }
 
-        let gradient;
-
-        switch(edge) {
-
-            case 'left':
-
-                gradient =
-                    ctx.createLinearGradient(
-                        x,y,x+bankWidth,y
-                    );
-
-                break;
-
-            case 'right':
-
-                gradient =
-                    ctx.createLinearGradient(
-                        x+size,y,
-                        x+size-bankWidth,y
-                    );
-
-                break;
-
-            case 'top':
-
-                gradient =
-                    ctx.createLinearGradient(
-                        x,y,x,y+bankWidth
-                    );
-
-                break;
-
-            default:
-
-                gradient =
-                    ctx.createLinearGradient(
-                        x,y+size,
-                        x,y+size-bankWidth
-                    );
-
-        }
-
-        gradient.addColorStop(
-            0,'rgba(222,204,150,.95)'
+        const gradient = ctx.createLinearGradient(
+            x1,y1,x2,y2
         );
 
         gradient.addColorStop(
-            .30,'rgba(185,219,177,.75)'
+            0,'rgba(225,216,174,.85)'
         );
 
         gradient.addColorStop(
-            1,'rgba(130,215,210,0)'
+            .2,'rgba(166,220,194,.65)'
+        );
+
+        gradient.addColorStop(
+            1,'rgba(118,210,205,0)'
         );
 
         ctx.fillStyle = gradient;
 
-        ctx.fillRect(x,y,size,size);
+        ctx.fillRect(x,y,s,s);
 
     }
 
 }
 
 /* ==========================================
-   CHUNK CACHE
+   GENERATE TEXTURED TERRAIN REGION
    ========================================== */
 
-function getWorldCache(t) {
+function buildRegion(
 
-    let entry = cache.get(t);
+    t,startX,startY,width,height,resolution
 
-    if(!entry ||
-       entry.version!==textureVersion) {
+) {
 
-        entry = {
+    const canvas = canvasOf(
 
-            version:textureVersion,
-            chunks:new Map()
+        width*resolution,
 
-        };
+        height*resolution
 
-        cache.set(t,entry);
-
-    }
-
-    return entry.chunks;
-
-}
-
-function chunkSignature(t,cx,cy) {
-
-    const values = [];
-
-    const startX = cx*CHUNK;
-    const startY = cy*CHUNK;
-
-    for(let y=-3;y<CHUNK+3;y++) {
-
-        for(let x=-3;x<CHUNK+3;x++) {
-
-            values.push(
-                surfaceAt(
-                    t,
-                    startX+x,
-                    startY+y
-                )
-            );
-
-        }
-
-    }
-
-    return values.join(',');
-
-}
-
-function buildChunk(t,cx,cy,signature) {
-
-    const startX = cx*CHUNK;
-    const startY = cy*CHUNK;
-
-    const width = Math.min(
-        CHUNK,t.width-startX
     );
-
-    const height = Math.min(
-        CHUNK,t.height-startY
-    );
-
-    const canvas =
-        document.createElement('canvas');
-
-    canvas.width = width*RESOLUTION;
-    canvas.height = height*RESOLUTION;
 
     const ctx = canvas.getContext('2d');
 
     ctx.imageSmoothingEnabled = true;
+
+    for(let ty=0;ty<height;ty++) {
+
+        let tx = 0;
+
+        while(tx<width) {
+
+            const name = material(
+
+                t,startX+tx,startY+ty
+
+            );
+
+            let run = 1;
+
+            while(tx+run<width &&
+
+                material(
+
+                    t,startX+tx+run,startY+ty
+
+                )===name
+
+            ) {
+
+                run++;
+
+            }
+
+            fillTexture(
+
+                ctx,name,
+
+                tx*resolution,
+
+                ty*resolution,
+
+                run*resolution,
+
+                resolution,
+
+                resolution,startX,startY
+
+            );
+
+            tx += run;
+
+        }
+
+    }
 
     for(let ty=0;ty<height;ty++) {
 
@@ -677,109 +650,76 @@ function buildChunk(t,cx,cy,signature) {
             const wx = startX+tx;
             const wy = startY+ty;
 
-            const x = tx*RESOLUTION;
-            const y = ty*RESOLUTION;
+            const x = tx*resolution;
+            const y = ty*resolution;
 
-            const name =
-                chooseTexture(t,wx,wy);
+            if(surface(t,wx,wy)==='grass') {
 
-            paintTexture(
+                grassDetails(
 
-                ctx,name,
+                    ctx,x,y,wx,wy,
 
-                x,y,
+                    resolution,startX,startY
 
-                RESOLUTION,
-                RESOLUTION,
-
-                startX,startY
-
-            );
-
-            const surface =
-                surfaceAt(t,wx,wy);
-
-            if(surface!=='water') {
-
-                const neighbours = [
-
-                    [-1,0,'left'],
-                    [1,0,'right'],
-                    [0,-1,'top'],
-                    [0,1,'bottom']
-
-                ];
-
-                for(const [dx,dy,edge]
-                    of neighbours) {
-
-                    const next =
-                        chooseTexture(
-                            t,wx+dx,wy+dy
-                        );
-
-                    if(next===name) continue;
-
-                    if(isWater(
-                        t,wx+dx,wy+dy
-                    )) continue;
-
-                    blendEdge(
-
-                        ctx,next,x,y,edge,
-                        wx,wy
-
-                    );
-
-                }
+                );
 
             }
 
-            drawShoreline(
-                ctx,t,wx,wy,x,y
+            shoreline(
+
+                ctx,t,wx,wy,
+
+                x,y,resolution
+
             );
 
         }
 
     }
 
-    return {
-        canvas,
-        signature
-    };
+    return canvas;
 
 }
 
-function getChunk(t,cx,cy) {
+/* ==========================================
+   WORLD CACHE
+   ========================================== */
 
-    const chunks = getWorldCache(t);
+function signature(t) {
 
-    const key = cx+':'+cy;
+    return t.terrain.join(',');
 
-    const signature =
-        chunkSignature(t,cx,cy);
+}
 
-    let entry = chunks.get(key);
+function getCache(t) {
+
+    let entry = worlds.get(t);
+
+    const current = signature(t);
 
     if(!entry ||
-       entry.signature!==signature) {
 
-        entry = buildChunk(
-            t,cx,cy,signature
-        );
+       entry.version!==version ||
 
-    }
+       entry.signature!==current
 
-    chunks.delete(key);
+    ) {
 
-    chunks.set(key,entry);
+        entry = {
 
-    while(chunks.size>MAX_CACHE) {
+            version,
 
-        const oldest =
-            chunks.keys().next().value;
+            signature:current,
 
-        chunks.delete(oldest);
+            overview:null,
+
+            chunks:new Map(),
+
+            outside:outsideMaterial(t)
+
+        };
+
+        worlds.set(t,entry);
 
     }
 
@@ -788,84 +728,129 @@ function getChunk(t,cx,cy) {
 }
 
 /* ==========================================
-   DISTANT WORLD VIEW
+   WORLD SURROUNDINGS
    ========================================== */
 
-function drawOverview(ctx,t) {
+function outsideMaterial(t) {
 
-    const canvas =
-        document.createElement('canvas');
+    let wet = 0;
+    let total = 0;
 
-    canvas.width = t.width;
-    canvas.height = t.height;
+    for(let x=0;x<t.width;x++) {
 
-    const oc = canvas.getContext('2d');
+        if(water(t,x,0)) wet++;
 
-    for(let y=0;y<t.height;y++) {
+        if(water(t,x,t.height-1)) wet++;
 
-        for(let x=0;x<t.width;x++) {
-
-            const surface =
-                surfaceAt(t,x,y);
-
-            let name = 'grassLush';
-
-            switch(surface) {
-
-                case 'water':
-                    name='waterStandard';
-                    break;
-
-                case 'soil':
-                    name='soilFertile';
-                    break;
-
-                case 'sand':
-                    name='sandBeach';
-                    break;
-
-                case 'gravel':
-                    name='gravelPath';
-                    break;
-
-                case 'paving':
-                    name='pavingFlagstone';
-                    break;
-
-            }
-
-            oc.fillStyle = COLORS[name];
-
-            oc.fillRect(x,y,1,1);
-
-        }
+        total+=2;
 
     }
 
-    ctx.drawImage(
+    for(let y=0;y<t.height;y++) {
 
-        canvas,0,0,
+        if(water(t,0,y)) wet++;
 
-        t.width*RESOLUTION,
-        t.height*RESOLUTION
+        if(water(t,t.width-1,y)) wet++;
 
-    );
+        total+=2;
+
+    }
+
+    return wet/total>.55
+
+        ? 'waterDeep'
+
+        : 'grassLush';
 
 }
 
 /* ==========================================
-   MAIN TERRAIN RENDERER
+   TEXTURED OVERVIEW
+   ========================================== */
+
+function getOverview(t,entry) {
+
+    if(!entry.overview) {
+
+        entry.overview = buildRegion(
+
+            t,0,0,
+
+            t.width,t.height,
+
+            OVERVIEW
+
+        );
+
+    }
+
+    return entry.overview;
+
+}
+
+/* ==========================================
+   DETAILED CHUNKS
+   ========================================== */
+
+function getChunk(t,entry,cx,cy) {
+
+    const key = cx+':'+cy;
+
+    let canvas = entry.chunks.get(key);
+
+    if(!canvas) {
+
+        const x = cx*CHUNK;
+        const y = cy*CHUNK;
+
+        canvas = buildRegion(
+
+            t,x,y,
+
+            Math.min(CHUNK,t.width-x),
+
+            Math.min(CHUNK,t.height-y),
+
+            DETAIL
+
+        );
+
+    }
+
+    entry.chunks.delete(key);
+
+    entry.chunks.set(key,canvas);
+
+    while(entry.chunks.size>MAX_CHUNKS) {
+
+        entry.chunks.delete(
+
+            entry.chunks.keys().next().value
+
+        );
+
+    }
+
+    return canvas;
+
+}
+
+/* ==========================================
+   MAIN RENDERER
    ========================================== */
 
 R.drawTerrain = function() {
 
-    if(!this.world ||
-       !this.world.town) return;
+    if(!this.world || !this.world.town) {
+        return;
+    }
 
     renderers.add(this);
 
     const t = this.world.town;
     const ctx = this.ctx;
+
+    const entry = getCache(t);
 
     const origin = this.project(0,0);
     const right = this.project(1,0);
@@ -879,77 +864,83 @@ R.drawTerrain = function() {
 
         this.inverse(0,this.height),
 
-        this.inverse(
-            this.width,this.height
-        )
+        this.inverse(this.width,this.height)
 
     ];
 
     const minX = Math.floor(
-        Math.min(
-            ...corners.map(p=>p.x)
-        )
-    )-3;
+
+        Math.min(...corners.map(p=>p.x))
+
+    )-4;
 
     const minY = Math.floor(
-        Math.min(
-            ...corners.map(p=>p.y)
-        )
-    )-3;
+
+        Math.min(...corners.map(p=>p.y))
+
+    )-4;
 
     const maxX = Math.ceil(
-        Math.max(
-            ...corners.map(p=>p.x)
-        )
-    )+3;
+
+        Math.max(...corners.map(p=>p.x))
+
+    )+4;
 
     const maxY = Math.ceil(
-        Math.max(
-            ...corners.map(p=>p.y)
-        )
-    )+3;
+
+        Math.max(...corners.map(p=>p.y))
+
+    )+4;
 
     ctx.save();
 
     ctx.imageSmoothingEnabled = true;
-
     ctx.imageSmoothingQuality = 'high';
 
     ctx.transform(
 
-        (right.x-origin.x)/RESOLUTION,
+        (right.x-origin.x)/DETAIL,
 
-        (right.y-origin.y)/RESOLUTION,
+        (right.y-origin.y)/DETAIL,
 
-        (down.x-origin.x)/RESOLUTION,
+        (down.x-origin.x)/DETAIL,
 
-        (down.y-origin.y)/RESOLUTION,
+        (down.y-origin.y)/DETAIL,
 
         origin.x,
+
         origin.y
 
     );
 
-    /* Surrounding countryside */
+    /* Extend the landscape beyond the map */
 
-    ctx.fillStyle = '#83AC46';
+    fillTexture(
 
-    ctx.fillRect(
+        ctx,entry.outside,
 
-        minX*RESOLUTION,
-        minY*RESOLUTION,
+        minX*DETAIL,
 
-        (maxX-minX)*RESOLUTION,
-        (maxY-minY)*RESOLUTION
+        minY*DETAIL,
+
+        (maxX-minX)*DETAIL,
+
+        (maxY-minY)*DETAIL,
+
+        DETAIL
 
     );
 
     const firstCX = Math.max(
+
         0,Math.floor(minX/CHUNK)
+
     );
 
     const firstCY = Math.max(
+
         0,Math.floor(minY/CHUNK)
+
     );
 
     const lastCX = Math.min(
@@ -968,35 +959,51 @@ R.drawTerrain = function() {
 
     );
 
-    const visibleChunks =
+    const visible =
 
         Math.max(0,lastCX-firstCX+1) *
 
         Math.max(0,lastCY-firstCY+1);
 
-    /* Lightweight rendering when zoomed out */
+    /* Textured distant view */
 
-    if(this.zoom<.25 ||
-       visibleChunks>36) {
+    if(this.zoom<.55 || visible>16) {
 
-        drawOverview(ctx,t);
+        const overview = getOverview(t,entry);
+
+        ctx.drawImage(
+
+            overview,
+
+            0,0,
+
+            t.width*DETAIL,
+
+            t.height*DETAIL
+
+        );
 
     } else {
+
+        /* Detailed construction view */
 
         for(let cy=firstCY;cy<=lastCY;cy++) {
 
             for(let cx=firstCX;cx<=lastCX;cx++) {
 
-                const entry =
-                    getChunk(t,cx,cy);
+                const chunk = getChunk(
+
+                    t,entry,cx,cy
+
+                );
 
                 ctx.drawImage(
 
-                    entry.canvas,
+                    chunk,
 
-                    cx*CHUNK*RESOLUTION,
+                    cx*CHUNK*DETAIL,
 
-                    cy*CHUNK*RESOLUTION
+                    cy*CHUNK*DETAIL
 
                 );
 
@@ -1008,22 +1015,6 @@ R.drawTerrain = function() {
 
     ctx.restore();
 
-    /* Buildable world boundary */
-
-    this.polygon(
-
-        this.footprint(
-            0,0,t.width,t.height
-        ),
-
-        null,
-
-        'rgba(255,248,230,.12)',
-
-        1
-
-    );
-
 };
 
 /* ==========================================
@@ -1032,7 +1023,7 @@ R.drawTerrain = function() {
 
 console.info(
 
-    'Everhaven — Natural World Renderer V5 ready'
+    'Everhaven — Natural World Renderer V6'
 
 );
 
