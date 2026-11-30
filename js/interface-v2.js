@@ -229,7 +229,7 @@ const groups = {
     town: [
 
         ['population','Residents'],
-        ['utilities','Utilities'],
+       
         ['finance','Finances'],
         ['inventory','Storage & production'],
         ['trade','Trade']
@@ -281,6 +281,15 @@ function hideGroup() {
 }
 
 function activateNav(id) {
+
+       if (
+        id === 'utilities' &&
+        document.querySelector(
+            '[data-eh-section="utilities"]'
+        )
+    ) {
+        return;
+    }
 
     for(const [key,node] of navButtons) {
 
@@ -1385,7 +1394,7 @@ const PANEL_NAV = {
 
     'Habitat management':'landscape',
 
-    'Utilities':'town',
+    'Utilities':'utilities',
 
     'Population':'town',
 
