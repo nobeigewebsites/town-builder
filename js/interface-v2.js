@@ -1,6 +1,8 @@
 /* ==========================================
    EVERHAVEN
-   PHASE 15.3 — INTERFACE ENGINE V4
+   INTERFACE ENGINE V5
+   TOUCHSCREEN FIRST
+   PHASE 16.1
    ========================================== */
 
 (() => {
@@ -15,37 +17,48 @@ const plan = $('plan');
 const content = $('panelContent');
 const toolbar = document.querySelector('.toolbar');
 
-if (!game || !side || !plan || !content || !toolbar) {
-
+if(!game || !side || !plan || !content || !toolbar) {
     console.error('Everhaven UI: missing elements');
     return;
+}
+
+const ROOT = './v2/';
+
+const originalButtons = new Map();
+
+for(const button of toolbar.querySelectorAll('[data-panel]')) {
+
+    originalButtons.set(
+        button.dataset.panel,
+        button
+    );
 
 }
 
 /* ==========================================
-   01 — BRANDING
+   BRANDING
    ========================================== */
 
 document.title = 'Everhaven';
 
 const heading = document.querySelector('#menu h1');
 
-if (heading) heading.textContent = 'Everhaven';
+if(heading) heading.textContent = 'Everhaven';
 
 const hero = document.querySelector('#menu .hero');
 
-if (hero) {
+if(hero) {
 
     const paragraphs = hero.querySelectorAll('p');
 
-    if (paragraphs[0]) {
+    if(paragraphs[0]) {
 
         paragraphs[0].textContent =
             'Your world. Your vision. Your rules.';
 
     }
 
-    if (paragraphs[1]) {
+    if(paragraphs[1]) {
 
         paragraphs[1].textContent =
             'Build · Create · Thrive';
@@ -56,53 +69,50 @@ if (hero) {
 
 const heroIcon = document.querySelector('.hero-icon');
 
-if (heroIcon) {
+if(heroIcon) {
 
     const image = document.createElement('img');
 
-    image.src = './v2/housing/econManor.webp';
+    image.src = ROOT+'housing/econManor.webp';
 
-    image.alt = 'Everhaven manor';
+    image.alt = 'Everhaven';
 
     image.style.cssText =
-        'width:220px;height:180px;object-fit:contain;';
+        'width:220px;height:180px;object-fit:contain';
 
     heroIcon.replaceChildren(image);
 
 }
 
 /* ==========================================
-   02 — NAVIGATION ICONS
+   ICON LIBRARY
    ========================================== */
 
-const icons = {
+const ICONS = {
 
     build:
         '<path d="M3 10L12 3l9 7v11H3z"/>'+
         '<path d="M9 21v-8h6v8"/>',
 
+    transport:
+        '<path d="M7 22L10 2M17 22L14 2"/>'+
+        '<path d="M12 4v3m0 4v3m0 4v3"/>',
+
     terrain:
         '<path d="M2 20L9 7l5 8 3-5 5 10z"/>'+
         '<circle cx="18" cy="5" r="2"/>',
 
-    transport:
-        '<rect x="5" y="3" width="14" height="15" rx="4"/>'+
-        '<path d="M5 11h14M8 21l2-3m6 3-2-3"/>'+
-        '<circle cx="9" cy="14" r=".8"/>'+
-        '<circle cx="15" cy="14" r=".8"/>',
-
-    utilities:
-        '<path d="M13 2L4 14h7l-1 8 10-13h-8z"/>',
-
     landscape:
         '<path d="M12 22v-7M12 3L5 12h4l-5 6h16l-5-6h4z"/>',
 
-    habitats:
-        '<ellipse cx="12" cy="16" rx="5" ry="4"/>'+
-        '<ellipse cx="5" cy="9" rx="2" ry="3"/>'+
-        '<ellipse cx="10" cy="5" rx="2" ry="3"/>'+
-        '<ellipse cx="15" cy="5" rx="2" ry="3"/>'+
-        '<ellipse cx="20" cy="9" rx="2" ry="3"/>',
+    town:
+        '<path d="M2 8l10-5 10 5zM4 21h16M6 9v10M12 9v10M18 9v10"/>',
+
+    more:
+        '<path d="M4 6h16M4 12h16M4 18h16"/>',
+
+    utilities:
+        '<path d="M13 2L4 14h7l-1 8 10-13h-8z"/>',
 
     population:
         '<circle cx="9" cy="7" r="3"/>'+
@@ -115,7 +125,7 @@ const icons = {
 
     inventory:
         '<path d="M3 7l9-4 9 4v12l-9 3-9-3z"/>'+
-        '<path d="M3 7l9 4 9-4M12 11v11M7 5l10 4"/>',
+        '<path d="M3 7l9 4 9-4M12 11v11"/>',
 
     trade:
         '<path d="M3 7h17l-4-4m4 4-4 4"/>'+
@@ -130,131 +140,350 @@ const icons = {
 
     settings:
         '<circle cx="12" cy="12" r="4"/>'+
-        '<path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>'
+        '<path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',
+
+    habitats:
+        '<ellipse cx="12" cy="16" rx="5" ry="4"/>'+
+        '<ellipse cx="5" cy="9" rx="2" ry="3"/>'+
+        '<ellipse cx="10" cy="5" rx="2" ry="3"/>'+
+        '<ellipse cx="15" cy="5" rx="2" ry="3"/>'+
+        '<ellipse cx="20" cy="9" rx="2" ry="3"/>',
+
+    save:
+        '<path d="M4 3h13l3 3v15H4zM8 3v7h8V3M8 21v-7h8v7"/>',
+
+    close:
+        '<path d="M6 6l12 12M18 6L6 18"/>',
+
+    back:
+        '<path d="M15 5l-7 7 7 7"/>',
+
+    check:
+        '<path d="M4 12l5 5L20 6"/>',
+
+    rotate:
+        '<path d="M3 11a9 9 0 119 10M3 4v7h7"/>'
 
 };
 
-const names = {
+function icon(name) {
 
-    build:'Build',
-    terrain:'Terrain',
-    transport:'Transport',
-    utilities:'Utilities',
-    landscape:'Landscape',
-    habitats:'Wildlife',
-    population:'Residents',
-    finance:'Finances',
-    inventory:'Storage',
-    trade:'Trade',
-    research:'Research',
-    achievements:'Rewards',
-    settings:'Settings'
+    const span = document.createElement('span');
 
-};
+    span.className = 'eh16-icon';
 
-const buttons = [
-
-    ...toolbar.querySelectorAll('[data-panel]')
-
-];
-
-for (const button of buttons) {
-
-    const id = button.dataset.panel;
-
-    if (!icons[id]) continue;
-
-    const icon = document.createElement('span');
-
-    icon.className = 'nav-icon';
-
-    icon.innerHTML =
+    span.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true">'+
-        icons[id]+
+        (ICONS[name] || ICONS.more)+
         '</svg>';
 
-    const label = document.createElement('span');
+    return span;
 
-    label.textContent = names[id];
+}
 
-    button.replaceChildren(icon,label);
+function button(label,className='') {
 
-    button.title = names[id];
+    const element = document.createElement('button');
 
-    button.setAttribute('aria-label',names[id]);
+    element.type = 'button';
+    element.className = className;
+    element.textContent = label;
 
-    button.addEventListener('click',() => {
+    return element;
 
-        for (const other of buttons) {
+}
 
-            other.classList.toggle(
-                'active',
-                other === button
-            );
+function element(tag,className='',text='') {
 
-        }
+    const node = document.createElement(tag);
 
-    });
+    node.className = className;
+
+    if(text) node.textContent = text;
+
+    return node;
 
 }
 
 /* ==========================================
-   03 — SWIPE AND MOUSE DRAG ENGINE
+   SIX MAIN NAVIGATION SECTIONS
+   ========================================== */
+
+const NAV = [
+
+    ['build','Build'],
+    ['transport','Transport'],
+    ['terrain','Terrain'],
+    ['landscape','Nature'],
+    ['town','Town'],
+    ['more','More']
+
+];
+
+const navButtons = new Map();
+
+let currentGroup = '';
+
+const groups = {
+
+    town: [
+
+        ['population','Residents'],
+        ['utilities','Utilities'],
+        ['finance','Finances'],
+        ['inventory','Storage & production'],
+        ['trade','Trade']
+
+    ],
+
+    more: [
+
+        ['research','Research'],
+        ['achievements','Achievements'],
+        ['settings','Settings & help'],
+        ['save','Save town'],
+        ['menu','My towns']
+
+    ]
+
+};
+
+/* Preserve original event handlers */
+
+const originalNav = element(
+    'div','eh16-original-nav'
+);
+
+originalNav.hidden = true;
+
+for(const old of originalButtons.values()) {
+
+    originalNav.appendChild(old);
+
+}
+
+toolbar.appendChild(originalNav);
+
+const groupMenu = element(
+    'div','eh16-group-menu'
+);
+
+groupMenu.hidden = true;
+
+toolbar.before(groupMenu);
+
+function hideGroup() {
+
+    groupMenu.hidden = true;
+
+    currentGroup = '';
+
+}
+
+function activateNav(id) {
+
+    for(const [key,node] of navButtons) {
+
+        node.classList.toggle(
+            'active',key===id
+        );
+
+        node.setAttribute(
+            'aria-pressed',
+            String(key===id)
+        );
+
+    }
+
+}
+
+function openOriginal(id) {
+
+    hideGroup();
+
+    const old = originalButtons.get(id);
+
+    if(old) old.click();
+
+}
+
+function showGroup(id) {
+
+    if(currentGroup===id && !groupMenu.hidden) {
+
+        hideGroup();
+
+        return;
+
+    }
+
+    currentGroup = id;
+
+    groupMenu.replaceChildren();
+
+    const head = element(
+        'div','eh16-group-heading'
+    );
+
+    head.appendChild(
+
+        element(
+            'strong','',
+            id==='town'
+                ?'Town management'
+                :'More options'
+        )
+
+    );
+
+    const close = button('✕','eh16-small-button');
+
+    close.onclick = hideGroup;
+
+    head.appendChild(close);
+
+    groupMenu.appendChild(head);
+
+    const grid = element(
+        'div','eh16-group-grid'
+    );
+
+    for(const [key,label] of groups[id]) {
+
+        const card = button(
+            '','eh16-group-card'
+        );
+
+        card.append(
+
+            icon(key),
+
+            element('span','',label)
+
+        );
+
+        card.onclick = () => {
+
+            hideGroup();
+
+            if(key==='save') {
+
+                $('saveNow')?.click();
+
+            } else if(key==='menu') {
+
+                $('mainMenu')?.click();
+
+            } else {
+
+                openOriginal(key);
+
+            }
+
+        };
+
+        grid.appendChild(card);
+
+    }
+
+    groupMenu.appendChild(grid);
+
+    groupMenu.hidden = false;
+
+    activateNav(id);
+
+}
+
+for(const [id,label] of NAV) {
+
+    const node = button(
+        '','eh16-nav-button'
+    );
+
+    node.append(
+
+        icon(id),
+
+        element('span','',label)
+
+    );
+
+    node.setAttribute('aria-label',label);
+
+    node.onclick = () => {
+
+        if(id==='town' || id==='more') {
+
+            showGroup(id);
+
+        } else {
+
+            openOriginal(id);
+
+            activateNav(id);
+
+        }
+
+    };
+
+    navButtons.set(id,node);
+
+    toolbar.appendChild(node);
+
+}
+
+/* ==========================================
+   SWIPE ENGINE
    ========================================== */
 
 const dragEnabled = new WeakSet();
 
-function enableDrag(element) {
+function enableSwipe(node) {
 
-    if (dragEnabled.has(element)) return;
+    if(dragEnabled.has(node)) return;
 
-    dragEnabled.add(element);
+    dragEnabled.add(node);
 
-    let active = false;
-    let moved = false;
+    let pointer = null;
     let startX = 0;
-    let startScroll = 0;
-    let suppressClick = false;
-    let pointerId = null;
+    let scroll = 0;
+    let moved = false;
+    let suppress = false;
 
-    element.addEventListener('pointerdown',event => {
+    node.addEventListener('pointerdown',event=>{
 
-        if (event.pointerType !== 'mouse') return;
+        if(event.pointerType!=='mouse') return;
 
-        if (event.button !== 0) return;
+        if(event.button!==0) return;
 
-        active = true;
-        moved = false;
-        suppressClick = false;
-
-        pointerId = event.pointerId;
+        pointer = event.pointerId;
 
         startX = event.clientX;
-        startScroll = element.scrollLeft;
+
+        scroll = node.scrollLeft;
+
+        moved = false;
+        suppress = false;
 
     });
 
-    element.addEventListener('pointermove',event => {
+    node.addEventListener('pointermove',event=>{
 
-        if (!active) return;
+        if(pointer!==event.pointerId) return;
 
-        if (event.pointerId !== pointerId) return;
+        const distance = event.clientX-startX;
 
-        const distance = event.clientX - startX;
-
-        if (Math.abs(distance) > 7 && !moved) {
+        if(Math.abs(distance)>7 && !moved) {
 
             moved = true;
 
-            element.classList.add('eh-dragging');
-
-            element.setPointerCapture(pointerId);
+            node.setPointerCapture(pointer);
 
         }
 
-        if (!moved) return;
+        if(!moved) return;
 
-        element.scrollLeft = startScroll - distance;
+        node.scrollLeft = scroll-distance;
 
         event.preventDefault();
 
@@ -262,82 +491,63 @@ function enableDrag(element) {
 
     function finish(event) {
 
-        if (!active) return;
+        if(pointer!==event.pointerId) return;
 
-        if (event.pointerId !== pointerId) return;
+        suppress = moved;
 
-        active = false;
+        if(node.hasPointerCapture(pointer)) {
 
-        suppressClick = moved;
-
-        element.classList.remove('eh-dragging');
-
-        if (element.hasPointerCapture(pointerId)) {
-
-            element.releasePointerCapture(pointerId);
+            node.releasePointerCapture(pointer);
 
         }
 
-        pointerId = null;
+        pointer = null;
 
     }
 
-    element.addEventListener('pointerup',finish);
+    node.addEventListener('pointerup',finish);
 
-    element.addEventListener('pointercancel',finish);
+    node.addEventListener('pointercancel',finish);
 
-    element.addEventListener('pointerleave',event => {
+    node.addEventListener('pointerleave',event=>{
 
-        if (!moved) finish(event);
+        if(!moved) finish(event);
 
     });
 
-    element.addEventListener('click',event => {
+    node.addEventListener('click',event=>{
 
-        if (!suppressClick) return;
+        if(!suppress) return;
+
+        suppress = false;
 
         event.preventDefault();
 
         event.stopImmediatePropagation();
 
-        suppressClick = false;
-
     },true);
 
-    element.addEventListener('dragstart',event => {
+    node.addEventListener('dragstart',event=>{
 
         event.preventDefault();
 
     });
 
-    element.addEventListener('wheel',event => {
+    node.addEventListener('wheel',event=>{
 
-        if (
+        if(node.scrollWidth<=node.clientWidth) return;
 
-            element.scrollWidth <= element.clientWidth
-
-        ) return;
-
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-
+        if(Math.abs(event.deltaX)>Math.abs(event.deltaY)) {
             return;
-
         }
 
-        const delta = event.deltaY;
+        const max = node.scrollWidth-node.clientWidth;
 
-        const maximum =
-            element.scrollWidth - element.clientWidth;
+        if(event.deltaY<0 && node.scrollLeft<=0) return;
 
-        if (
+        if(event.deltaY>0 && node.scrollLeft>=max-1) return;
 
-            (delta < 0 && element.scrollLeft <= 0) ||
-
-            (delta > 0 && element.scrollLeft >= maximum-1)
-
-        ) return;
-
-        element.scrollLeft += delta;
+        node.scrollLeft += event.deltaY;
 
         event.preventDefault();
 
@@ -346,452 +556,938 @@ function enableDrag(element) {
 }
 
 /* ==========================================
-   04 — CATALOGUE MEMORY
+   ARTWORK HELPERS
    ========================================== */
 
-const categoryPositions = new Map();
+function artwork(paths,fallback='◇') {
 
-let categoryStripPosition = 0;
+    const wrap = element(
+        'div','eh16-card-art'
+    );
 
-let searchText = '';
+    const candidates = Array.isArray(paths)
+        ?paths
+        :[paths];
 
-let lastPanel = '';
+    const valid = candidates.filter(Boolean);
 
-function makeButton(text,className) {
+    if(!valid.length) {
 
-    const button = document.createElement('button');
+        wrap.textContent = fallback;
 
-    button.type = 'button';
+        return wrap;
 
-    button.textContent = text;
+    }
 
-    button.className = className || '';
+    const image = document.createElement('img');
 
-    return button;
+    image.alt = '';
+    image.draggable = false;
+    image.loading = 'lazy';
+
+    let index = 0;
+
+    image.onerror = () => {
+
+        index++;
+
+        if(index<valid.length) {
+
+            image.src = ROOT+valid[index];
+
+        } else {
+
+            wrap.replaceChildren();
+
+            wrap.textContent = fallback;
+
+        }
+
+    };
+
+    image.src = ROOT+valid[index];
+
+    wrap.appendChild(image);
+
+    return wrap;
+
+}
+
+function visualCard({
+
+    name,
+    price='',
+    paths=[],
+    fallback='◇',
+    selected=false,
+    action
+
+}) {
+
+    const card = button(
+        '','eh16-visual-card'
+    );
+
+    card.append(
+
+        artwork(paths,fallback),
+
+        element(
+            'span','eh16-card-name',name
+        )
+
+    );
+
+    if(price) {
+
+        card.appendChild(
+
+            element(
+                'span','eh16-card-price',price
+            )
+
+        );
+
+    }
+
+    card.classList.toggle(
+        'selected',selected
+    );
+
+    card.onclick = action;
+
+    return card;
 
 }
 
 /* ==========================================
-   05 — CONSTRUCTION CATALOGUE
+   CATALOGUE COMPONENTS
    ========================================== */
 
-function upgradeCatalogue() {
+function hideSelect(select) {
 
-    const title = $('panelTitle')?.textContent || '';
+    if(!select) return;
 
-    const isCatalogue = title === 'Construction';
+    const label = select.previousElementSibling;
 
-    side.classList.toggle(
+    if(label?.tagName==='LABEL') {
 
-        'everhaven-catalogue',
-
-        isCatalogue
-
-    );
-
-    if (!isCatalogue) {
-
-        if (lastPanel === 'Construction') {
-
-            searchText = '';
-
-        }
-
-        lastPanel = title;
-
-        return;
-
-    }
-
-    lastPanel = title;
-
-    const select = content.querySelector('select');
-
-    const catalogue = content.querySelector('.catalogue');
-
-    if (!select || !catalogue) return;
-
-    if (select.dataset.ehUpgraded === 'true') return;
-
-    select.dataset.ehUpgraded = 'true';
-
-    const category = select.value;
-
-    const cards = [
-
-        ...catalogue.querySelectorAll(':scope > button')
-
-    ];
-
-    /* Search header */
-
-    const header = document.createElement('div');
-
-    header.className = 'eh-catalogue-header';
-
-    const searchBox = document.createElement('div');
-
-    searchBox.className = 'eh-catalogue-search';
-
-    searchBox.innerHTML =
-
-        '<svg viewBox="0 0 24 24" aria-hidden="true">'+
-
-        '<circle cx="10" cy="10" r="6"/>'+
-
-        '<path d="M15 15l6 6"/>'+
-
-        '</svg>';
-
-    const search = document.createElement('input');
-
-    search.type = 'search';
-
-    search.placeholder = 'Search this category...';
-
-    search.value = searchText;
-
-    search.setAttribute(
-
-        'aria-label',
-
-        'Search buildings in this category'
-
-    );
-
-    searchBox.appendChild(search);
-
-    const count = document.createElement('span');
-
-    count.className = 'eh-catalogue-count';
-
-    header.append(searchBox,count);
-
-    /* Swipeable category strip */
-
-    const categories = document.createElement('div');
-
-    categories.className = 'eh-category-strip';
-
-    categories.setAttribute(
-
-        'aria-label',
-
-        'Building categories'
-
-    );
-
-    for (const option of select.options) {
-
-        const button = makeButton(option.textContent);
-
-        button.classList.toggle(
-
-            'selected',
-
-            option.value === category
-
-        );
-
-        button.setAttribute(
-
-            'aria-pressed',
-
-            String(option.value === category)
-
-        );
-
-        button.addEventListener('click',() => {
-
-            if (select.value === option.value) return;
-
-            categoryPositions.set(
-
-                category,
-
-                catalogue.scrollLeft
-
-            );
-
-            categoryStripPosition = categories.scrollLeft;
-
-            searchText = '';
-
-            select.value = option.value;
-
-            select.dispatchEvent(
-
-                new Event('change',{bubbles:true})
-
-            );
-
-        });
-
-        categories.appendChild(button);
-
-    }
-
-    const previous = select.previousElementSibling;
-
-    if (previous?.tagName === 'LABEL') {
-
-        previous.hidden = true;
+        label.hidden = true;
 
     }
 
     select.hidden = true;
 
-    select.before(header,categories);
+}
 
-    /* Carousel wrapper */
+function strip() {
 
-    const wrapper = document.createElement('div');
+    const node = element(
+        'div','eh16-category-strip'
+    );
 
-    wrapper.className = 'eh-carousel-wrap';
+    enableSwipe(node);
 
-    catalogue.before(wrapper);
+    return node;
 
-    wrapper.appendChild(catalogue);
+}
 
-    catalogue.setAttribute(
+function carousel() {
 
-        'aria-label',
+    const node = element(
+        'div','eh16-carousel'
+    );
 
-        'Available buildings'
+    enableSwipe(node);
+
+    return node;
+
+}
+
+function categoryButton(name,selected,action) {
+
+    const node = button(
+        name,'eh16-category-button'
+    );
+
+    node.classList.toggle(
+        'selected',selected
+    );
+
+    node.onclick = action;
+
+    return node;
+
+}
+
+function markSelected(container,node) {
+
+    for(const child of container.children) {
+
+        child.classList.toggle(
+            'selected',child===node
+        );
+
+    }
+
+}
+
+function findButton(label) {
+
+    return [...content.querySelectorAll('button')]
+        .find(node=>node.textContent.trim()===label);
+
+}
+
+function selectValue(select,value) {
+
+    select.value = value;
+
+    select.dispatchEvent(
+
+        new Event('change',{bubbles:true})
 
     );
 
-    /* Empty search result */
+}
 
-    const empty = document.createElement('div');
+/* ==========================================
+   BUILDING & LANDSCAPING CATALOGUES
+   ========================================== */
 
-    empty.className = 'eh-empty';
+const categoryMemory = new Map();
 
-    empty.textContent = 'No matching buildings in this category.';
+function upgradeExistingCatalogue(title) {
 
-    empty.hidden = true;
+    const select = content.querySelector('select');
 
-    wrapper.appendChild(empty);
+    const catalogue = content.querySelector('.catalogue');
 
-    /* Carousel navigation */
+    if(!select || !catalogue) return;
 
-    const footer = document.createElement('div');
+    if(select.dataset.eh16) return;
 
-    footer.className = 'eh-carousel-footer';
+    select.dataset.eh16 = 'true';
 
-    const left = makeButton('‹','eh-scroll-button');
+    const categories = strip();
 
-    const right = makeButton('›','eh-scroll-button');
+    const search = document.createElement('input');
 
-    left.setAttribute('aria-label','Previous buildings');
+    search.type = 'search';
 
-    right.setAttribute('aria-label','Next buildings');
+    search.className = 'eh16-search';
 
-    const hint = document.createElement('span');
+    search.placeholder =
+        title==='Construction'
+            ?'Search buildings...'
+            :'Search landscaping...';
 
-    hint.textContent = 'Swipe or drag to explore · Tap to build';
+    const current = select.value;
 
-    left.onclick = () => {
+    function decorateCards() {
 
-        catalogue.scrollBy({
-
-            left:-Math.max(160,catalogue.clientWidth*.7),
-
-            behavior:'smooth'
-
-        });
-
-    };
-
-    right.onclick = () => {
-
-        catalogue.scrollBy({
-
-            left:Math.max(160,catalogue.clientWidth*.7),
-
-            behavior:'smooth'
-
-        });
-
-    };
-
-    footer.append(left,hint,right);
-
-    wrapper.after(footer);
-
-    /* Remove redundant instructions */
-
-    for (const paragraph of content.querySelectorAll('p')) {
-
-        if (
-
-            paragraph.textContent.startsWith(
-
-                'Select a building, choose a plot'
-
-            )
-
-        ) {
-
-            paragraph.hidden = true;
-
-        }
-
-    }
-
-    /* Search current category */
-
-    function filterCards() {
-
-        const query = search.value.trim().toLowerCase();
-
-        searchText = search.value;
-
-        let visible = 0;
-
-        for (const card of cards) {
-
-            const matches =
-
-                card.textContent.toLowerCase().includes(query);
-
-            card.hidden = !matches;
-
-            if (matches) visible++;
-
-        }
-
-        count.textContent =
-
-            visible + (visible === 1 ? ' building' : ' buildings');
-
-        empty.hidden = visible !== 0;
-
-        catalogue.hidden = visible === 0;
-
-        updateArrows();
-
-    }
-
-    function updateArrows() {
-
-        left.disabled = catalogue.scrollLeft <= 2;
-
-        right.disabled =
-
-            catalogue.scrollLeft + catalogue.clientWidth >=
-
-            catalogue.scrollWidth - 2;
-
-    }
-
-    search.addEventListener('input',() => {
-
-        catalogue.scrollLeft = 0;
-
-        filterCards();
-
-    });
-
-    catalogue.addEventListener('scroll',() => {
-
-        categoryPositions.set(
-
-            category,
-
-            catalogue.scrollLeft
-
+        catalogue.classList.add(
+            'eh16-carousel'
         );
 
-        updateArrows();
+        for(const card of catalogue.querySelectorAll(':scope > button')) {
 
-    },{passive:true});
-
-    categories.addEventListener('scroll',() => {
-
-        categoryStripPosition = categories.scrollLeft;
-
-    },{passive:true});
-
-    enableDrag(categories);
-
-    enableDrag(catalogue);
-
-    for (const card of cards) {
-
-        card.addEventListener('click',() => {
-
-            categoryPositions.set(
-
-                category,
-
-                catalogue.scrollLeft
-
+            card.classList.add(
+                'eh16-existing-card'
             );
 
-        });
+            if(title==='Landscaping' &&
+               !card.querySelector('img,canvas,.eh16-card-art')) {
 
-    }
+                const name = card.textContent;
 
-    filterCards();
+                const match = Object.entries(
 
-    requestAnimationFrame(() => {
+                    window.TownLandscapeItems || {}
 
-        catalogue.scrollLeft =
+                ).find(([id,d])=>
 
-            categoryPositions.get(category) || 0;
+                    name.includes(d.name)
 
-        categories.scrollLeft = categoryStripPosition;
+                );
 
-        const selected =
+                if(match) {
 
-            categories.querySelector('.selected');
+                    const [id,d] = match;
 
-        if (selected) {
+                    const art = artwork([
 
-            const outer = categories.getBoundingClientRect();
+                        'nature/'+id+'.webp',
 
-            const inner = selected.getBoundingClientRect();
+                        'decorations/'+id+'.webp',
 
-            if (inner.left < outer.left) {
+                        'fences/'+id+'.webp'
 
-                categories.scrollLeft -=
+                    ],d.icon||'🌿');
 
-                    outer.left - inner.left;
+                    card.prepend(art);
 
-            } else if (inner.right > outer.right) {
-
-                categories.scrollLeft +=
-
-                    inner.right - outer.right;
+                }
 
             }
 
         }
 
-        updateArrows();
+        applySearch();
+
+    }
+
+    function applySearch() {
+
+        const query = search.value
+            .trim().toLowerCase();
+
+        for(const card of catalogue.querySelectorAll(':scope > button')) {
+
+            card.hidden =
+
+                !card.textContent
+                    .toLowerCase()
+                    .includes(query);
+
+        }
+
+    }
+
+    for(const option of select.options) {
+
+        const node = categoryButton(
+
+            option.textContent,
+
+            option.value===current,
+
+            ()=>{
+
+                categoryMemory.set(
+                    title,categories.scrollLeft
+                );
+
+                search.value = '';
+
+                selectValue(
+                    select,option.value
+                );
+
+                markSelected(
+                    categories,node
+                );
+
+                decorateCards();
+
+            }
+
+        );
+
+        categories.appendChild(node);
+
+    }
+
+    hideSelect(select);
+
+    select.before(categories,search);
+
+    search.addEventListener(
+        'input',applySearch
+    );
+
+    enableSwipe(catalogue);
+
+    decorateCards();
+
+    requestAnimationFrame(()=>{
+
+        categories.scrollLeft =
+
+            categoryMemory.get(title)||0;
 
     });
+
+    if(title==='Landscaping') {
+
+        const wildlife = button(
+
+            'Wildlife & habitats',
+
+            'eh16-action-button'
+
+        );
+
+        wildlife.onclick = ()=>{
+
+            openOriginal('habitats');
+
+        };
+
+        search.after(wildlife);
+
+    }
 
 }
 
 /* ==========================================
-   06 — PLACEMENT CONTROLS
+   TRANSPORT ARTWORK
+   ========================================== */
+
+const TRANSPORT_ART = {
+
+    lane: [
+
+        'roads/roadStraightNew.webp',
+        'roads/roadStraight.webp'
+
+    ],
+
+    road: [
+
+        'roads/roadStraightNew.webp',
+        'roads/roadStraight.webp'
+
+    ],
+
+    mainroad: [
+
+        'roads/roadCrossNew.webp',
+        'roads/roadCrossroads.webp'
+
+    ],
+
+    roadbridge: [
+
+        'roads/roadBridge.webp'
+
+    ],
+
+    rail: [
+
+        'railways/trackStraight.webp'
+
+    ],
+
+    railbridge: [
+
+        'railways/railBridge.webp'
+
+    ],
+
+    platform: [
+
+        'railways/platform.webp'
+
+    ],
+
+    tram: [
+
+        'railways/tramTrack.webp',
+        'railways/trackStraight.webp'
+
+    ],
+
+    subway: [
+
+        'railways/trackStraight.webp'
+
+    ],
+
+    runway: [
+
+        'aviation/runwayFull.webp',
+        'aviation/runway.webp'
+
+    ],
+
+    taxiway: [
+
+        'aviation/taxiwayJunction.webp'
+
+    ],
+
+    path: [
+
+        'paths/brickPathNew.webp',
+        'paths/gravelPathNew.webp'
+
+    ],
+
+    pavement: [
+
+        'paths/pavingPathNew.webp',
+        'paths/creamPaving.webp'
+
+    ],
+
+    cycle: [
+
+        'paths/cyclePathNew.webp',
+        'paths/cycleLane.webp'
+
+    ]
+
+};
+
+let transportCategory = 'Roads';
+
+function upgradeTransport() {
+
+    const select = content.querySelector('select');
+
+    const build = findButton('Build route');
+
+    if(!select || !build || select.dataset.eh16) return;
+
+    select.dataset.eh16 = 'true';
+
+    const types = window.TownTransportTypes || {};
+
+    const entries = Object.entries(types);
+
+    if(!entries.length) return;
+
+    const categories = strip();
+
+    const cards = carousel();
+
+    const groups = [...new Set(
+
+        entries.map(([id,d])=>d.category)
+
+    )];
+
+    if(!groups.includes(transportCategory)) {
+
+        transportCategory = groups[0];
+
+    }
+
+    function drawCards() {
+
+        cards.replaceChildren();
+
+        for(const [id,d] of entries) {
+
+            if(d.category!==transportCategory) {
+                continue;
+            }
+
+            const card = visualCard({
+
+                name:d.name,
+
+                price:'£'+d.cost+' / tile',
+
+                paths:TRANSPORT_ART[id]||[],
+
+                fallback:d.family==='rail'
+                    ?'🚆'
+                    :'🛣️',
+
+                selected:select.value===id,
+
+                action:()=>{
+
+                    selectValue(select,id);
+
+                    build.click();
+
+                }
+
+            });
+
+            cards.appendChild(card);
+
+        }
+
+    }
+
+    for(const group of groups) {
+
+        const node = categoryButton(
+
+            group,
+
+            group===transportCategory,
+
+            ()=>{
+
+                transportCategory = group;
+
+                markSelected(categories,node);
+
+                drawCards();
+
+            }
+
+        );
+
+        categories.appendChild(node);
+
+    }
+
+    hideSelect(select);
+
+    build.hidden = true;
+
+    select.before(categories,cards);
+
+    drawCards();
+
+}
+
+/* ==========================================
+   TERRAIN VISUAL CATALOGUE
+   ========================================== */
+
+const TERRAIN_ART = {
+
+    grass:'terrain/grass/grassLush.webp',
+
+    soil:'terrain/ground/soilFertile.webp',
+
+    sand:'terrain/ground/sandBeach.webp',
+
+    gravel:'terrain/ground/gravelPath.webp',
+
+    paving:'terrain/ground/pavingFlagstone.webp',
+
+    water:'terrain/water/waterStandard.webp'
+
+};
+
+const TERRAIN_GROUPS = {
+
+    Grass:['grass'],
+
+    Ground:['soil','sand','gravel','paving'],
+
+    Water:['water']
+
+};
+
+let terrainCategory = 'Grass';
+
+function upgradeTerrain() {
+
+    const selects = content.querySelectorAll('select');
+
+    const surface = selects[0];
+    const size = selects[1];
+
+    const apply = findButton('Select brush');
+
+    if(!surface || !size || !apply) return;
+
+    if(surface.dataset.eh16) return;
+
+    surface.dataset.eh16 = 'true';
+
+    const categories = strip();
+
+    const cards = carousel();
+
+    const brushRow = element(
+        'div','eh16-brush-row'
+    );
+
+    brushRow.appendChild(
+
+        element('strong','','Brush size')
+
+    );
+
+    for(const option of size.options) {
+
+        const node = button(
+
+            option.value+'×'+option.value,
+
+            'eh16-brush-button'
+
+        );
+
+        node.classList.toggle(
+
+            'selected',
+
+            size.value===option.value
+
+        );
+
+        node.onclick = ()=>{
+
+            selectValue(size,option.value);
+
+            for(const other of brushRow.querySelectorAll('button')) {
+
+                other.classList.toggle(
+                    'selected',other===node
+                );
+
+            }
+
+        };
+
+        brushRow.appendChild(node);
+
+    }
+
+    function drawCards() {
+
+        cards.replaceChildren();
+
+        for(const id of TERRAIN_GROUPS[terrainCategory]) {
+
+            const option = [...surface.options]
+                .find(o=>o.value===id);
+
+            if(!option) continue;
+
+            cards.appendChild(
+
+                visualCard({
+
+                    name:option.textContent,
+
+                    price:'Free',
+
+                    paths:TERRAIN_ART[id],
+
+                    selected:surface.value===id,
+
+                    action:()=>{
+
+                        selectValue(surface,id);
+
+                        apply.click();
+
+                    }
+
+                })
+
+            );
+
+        }
+
+    }
+
+    for(const name of Object.keys(TERRAIN_GROUPS)) {
+
+        const node = categoryButton(
+
+            name,
+
+            name===terrainCategory,
+
+            ()=>{
+
+                terrainCategory = name;
+
+                markSelected(categories,node);
+
+                drawCards();
+
+            }
+
+        );
+
+        categories.appendChild(node);
+
+    }
+
+    hideSelect(surface);
+    hideSelect(size);
+
+    apply.hidden = true;
+
+    surface.before(
+        categories,cards,brushRow
+    );
+
+    drawCards();
+
+}
+
+/* ==========================================
+   UTILITY NETWORK CARDS
+   ========================================== */
+
+function upgradeUtilities() {
+
+    const select = content.querySelector('select');
+
+    const install = findButton(
+        'Install utility line'
+    );
+
+    if(!select || !install || select.dataset.eh16) {
+        return;
+    }
+
+    select.dataset.eh16 = 'true';
+
+    const cards = carousel();
+
+    for(const option of select.options) {
+
+        const node = visualCard({
+
+            name:option.textContent,
+
+            fallback:
+
+                /water/i.test(option.value)
+                    ?'💧'
+                    :/power/i.test(option.value)
+                        ?'⚡'
+                        :'🔌',
+
+            selected:select.value===option.value,
+
+            action:()=>{
+
+                selectValue(select,option.value);
+
+                markSelected(cards,node);
+
+            }
+
+        });
+
+        cards.appendChild(node);
+
+    }
+
+    hideSelect(select);
+
+    select.before(cards);
+
+}
+
+/* ==========================================
+   PANEL ROUTING
+   ========================================== */
+
+const PANEL_NAV = {
+
+    'Construction':'build',
+
+    'Transport':'transport',
+
+    'Terrain editor':'terrain',
+
+    'Landscaping':'landscape',
+
+    'Decorative wildlife':'landscape',
+
+    'Habitat management':'landscape',
+
+    'Utilities':'town',
+
+    'Population':'town',
+
+    'Finances':'town',
+
+    'Inventory':'town',
+
+    'Trade':'town',
+
+    'Research centre':'more',
+
+    'Achievements':'more',
+
+    'Settings & help':'more'
+
+};
+
+const CATALOGUE_PANELS = [
+
+    'Construction',
+
+    'Transport',
+
+    'Terrain editor',
+
+    'Landscaping',
+
+    'Utilities'
+
+];
+
+function upgradePanel() {
+
+    const title = $('panelTitle')?.textContent||'';
+
+    const visible = !side.classList.contains('hidden');
+
+    const isCatalogue = CATALOGUE_PANELS.includes(title);
+
+    side.classList.toggle(
+        'eh16-catalogue-panel',
+        isCatalogue
+    );
+
+    side.classList.toggle(
+        'everhaven-catalogue',
+        isCatalogue
+    );
+
+    if(!visible) {
+
+        if(!currentGroup) activateNav('');
+
+        return;
+
+    }
+
+    if(PANEL_NAV[title]) {
+
+        activateNav(PANEL_NAV[title]);
+
+    }
+
+    switch(title) {
+
+        case 'Construction':
+
+        case 'Landscaping':
+
+            upgradeExistingCatalogue(title);
+
+            break;
+
+        case 'Transport':
+
+            upgradeTransport();
+
+            break;
+
+        case 'Terrain editor':
+
+            upgradeTerrain();
+
+            break;
+
+        case 'Utilities':
+
+            upgradeUtilities();
+
+            break;
+
+    }
+
+}
+
+/* ==========================================
+   CONSTRUCTION PLACEMENT
    ========================================== */
 
 plan.classList.add('eh-placement');
 
-const placementLabels = {
-
-    confirm:'✓ Place',
-
-    rotate:'↻ Rotate',
-
-    cancel:'✕ Cancel',
-
-    bend:'↳ Change bend'
-
-};
+let wasPlacing = false;
 
 function updatePlacement() {
 
@@ -801,135 +1497,180 @@ function updatePlacement() {
 
         !game.classList.contains('hidden');
 
-    game.classList.toggle('placing',placing);
+    if(game.classList.contains('placing')!==placing) {
 
-    for (const [id,label] of Object.entries(placementLabels)) {
+        game.classList.toggle(
+            'placing',placing
+        );
 
-        const button = $(id);
+    }
 
-        if (!button) continue;
+    const labels = {
 
-        let text = label;
+        confirm:'✓ Place',
 
-        if (id === 'confirm') {
+        rotate:'↻ Rotate',
 
-            const message = $('planText')?.textContent || '';
+        cancel:'✕ Cancel',
 
-            if (/demolition|remove|demolish/i.test(message)) {
+        bend:'↳ Bend'
 
-                text = 'Confirm removal';
+    };
 
-            }
+    for(const [id,label] of Object.entries(labels)) {
 
-        }
+        const node = $(id);
 
-        if (button.textContent !== text) {
+        if(!node) continue;
 
-            button.textContent = text;
+        if(node.textContent!==label) {
+
+            node.textContent = label;
 
         }
 
     }
 
-    if ($('rotate')) {
+    if($('rotate')) {
 
         $('rotate').hidden = $('rotate').disabled;
 
     }
 
-    if ($('bend')) {
+    if($('bend')) {
 
         $('bend').hidden = $('bend').disabled;
 
     }
 
-}
+    if(placing && !wasPlacing) {
 
-/* ==========================================
-   07 — INTERFACE OBSERVERS
-   ========================================== */
+        hideGroup();
 
-new MutationObserver(upgradeCatalogue).observe(content,{
-
-    childList:true,
-
-    subtree:true
-
-});
-
-new MutationObserver(updatePlacement).observe(plan,{
-
-    attributes:true,
-
-    attributeFilter:['class','disabled'],
-
-    childList:true,
-
-    characterData:true,
-
-    subtree:true
-
-});
-
-new MutationObserver(updatePlacement).observe(game,{
-
-    attributes:true,
-
-    attributeFilter:['class']
-
-});
-
-new MutationObserver(() => {
-
-    if (side.classList.contains('hidden')) {
-
-        for (const button of buttons) {
-
-            button.classList.remove('active');
-
-        }
-
-    } else {
-
-        upgradeCatalogue();
+        side.classList.add(
+            'eh16-placement-collapse'
+        );
 
     }
 
-}).observe(side,{
+    if(!placing) {
 
-    attributes:true,
+        side.classList.remove(
+            'eh16-placement-collapse'
+        );
 
-    attributeFilter:['class']
+    }
 
-});
+    wasPlacing = placing;
+
+}
 
 /* ==========================================
-   08 — KEYBOARD SHORTCUTS
+   OBSERVERS
    ========================================== */
 
-document.addEventListener('keydown',event => {
+let scheduled = false;
 
-    if (game.classList.contains('hidden')) return;
+function scheduleUpgrade() {
 
-    if (
+    if(scheduled) return;
 
-        ['INPUT','SELECT','TEXTAREA','BUTTON']
+    scheduled = true;
 
-        .includes(event.target?.tagName)
+    requestAnimationFrame(()=>{
 
-    ) return;
+        scheduled = false;
 
-    const placing =
+        upgradePanel();
 
-        !plan.classList.contains('hidden');
+        updatePlacement();
 
-    if (event.key === 'Escape') {
+    });
 
-        if (placing) {
+}
+
+new MutationObserver(scheduleUpgrade).observe(
+
+    content,
+
+    {
+        childList:true,
+        subtree:true
+    }
+
+);
+
+new MutationObserver(scheduleUpgrade).observe(
+
+    $('panelTitle'),
+
+    {
+        childList:true,
+        subtree:true,
+        characterData:true
+    }
+
+);
+
+new MutationObserver(scheduleUpgrade).observe(
+
+    side,
+
+    {
+        attributes:true,
+        attributeFilter:['class']
+    }
+
+);
+
+new MutationObserver(scheduleUpgrade).observe(
+
+    plan,
+
+    {
+        attributes:true,
+        attributeFilter:['class','disabled'],
+        childList:true,
+        subtree:true
+    }
+
+);
+
+new MutationObserver(scheduleUpgrade).observe(
+
+    game,
+
+    {
+        attributes:true,
+        attributeFilter:['class']
+    }
+
+);
+
+/* ==========================================
+   KEYBOARD SUPPORT
+   ========================================== */
+
+document.addEventListener('keydown',event=>{
+
+    if(game.classList.contains('hidden')) return;
+
+    if(['INPUT','SELECT','TEXTAREA','BUTTON']
+        .includes(event.target?.tagName)) return;
+
+    const placing = !plan.classList.contains('hidden');
+
+    if(event.key==='Escape') {
+
+        if(!groupMenu.hidden) {
+
+            hideGroup();
+
+        } else if(placing) {
 
             $('cancel')?.click();
 
-        } else if (!side.classList.contains('hidden')) {
+        } else {
 
             $('closePanel')?.click();
 
@@ -937,9 +1678,9 @@ document.addEventListener('keydown',event => {
 
     }
 
-    if (event.key.toLowerCase() === 'r') {
+    if(event.key.toLowerCase()==='r') {
 
-        if (placing && !$('rotate')?.disabled) {
+        if(placing && !$('rotate')?.disabled) {
 
             $('rotate')?.click();
 
@@ -947,9 +1688,9 @@ document.addEventListener('keydown',event => {
 
     }
 
-    if (event.key === 'Enter') {
+    if(event.key==='Enter') {
 
-        if (placing && !$('confirm')?.disabled) {
+        if(placing && !$('confirm')?.disabled) {
 
             $('confirm')?.click();
 
@@ -960,16 +1701,16 @@ document.addEventListener('keydown',event => {
 });
 
 /* ==========================================
-   09 — INITIALISE
+   INITIALISE
    ========================================== */
 
-upgradeCatalogue();
+game.classList.add('eh16');
 
-updatePlacement();
+scheduleUpgrade();
 
 console.info(
 
-    'Everhaven — Interface V4: swipeable catalogue ready'
+    'Everhaven — Interface V5: touchscreen navigation ready'
 
 );
 
