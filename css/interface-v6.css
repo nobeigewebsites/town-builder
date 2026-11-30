@@ -906,3 +906,41 @@
     }
 
 }
+
+
+
+/* ==========================================
+   PHASE 17 — HD CANVAS DISPLAY
+   ========================================== */
+
+#game.eh17 #map {
+
+    image-rendering: auto !important;
+
+    filter: none !important;
+
+    opacity: 1 !important;
+
+    -webkit-font-smoothing: antialiased;
+
+}
+
+#game.eh17 .map-wrap {
+
+    background: #a2c77d;
+
+}
+
+#game.eh17 .eh16-visual-card img,
+
+#game.eh17 .eh16-visual-card canvas,
+
+#game.eh17 .eh17-building-art img,
+
+#game.eh17 .eh17-building-art canvas {
+
+    image-rendering: auto !important;
+
+    object-fit: contain;
+
+}
